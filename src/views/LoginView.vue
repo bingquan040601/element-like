@@ -23,10 +23,31 @@
         :shake-key="validationAttempt"
       />
 
-      <label class="login-form__remember">
-        <input v-model="form.remember" type="checkbox" name="remember" />
-        <span>保持登录</span>
-      </label>
+      <div class="login-form__options">
+        <el-like-tooltip
+          content="关闭浏览器后仍保留登录状态，直到凭证过期或退出登录"
+          placement="top"
+        >
+          <label class="login-form__option">
+            <input v-model="form.remember" type="checkbox" name="remember" />
+            <span>保持登录</span>
+          </label>
+        </el-like-tooltip>
+        <el-like-tooltip
+          content="登录成功后保存账号和密码，下次自动填入；公用设备请勿使用"
+          placement="top"
+        >
+          <label class="login-form__option">
+            <input
+              v-model="rememberPassword"
+              type="checkbox"
+              name="rememberPassword"
+              @change="handleRememberPasswordChange"
+            />
+            <span>记住密码</span>
+          </label>
+        </el-like-tooltip>
+      </div>
 
       <el-like-button
         class="login-form__submit"
@@ -50,6 +71,11 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/http'
+import {
+  clearRememberedCredentials,
+  restoreRememberedCredentials,
+  saveRememberedCredentials,
+} from '@/features/auth/authStorage'
 import AuthFormField from '@/features/auth/components/AuthFormField.vue'
 import AuthPageLayout from '@/features/auth/components/AuthPageLayout.vue'
 import { getSafeRedirect } from '@/features/auth'
@@ -59,11 +85,21 @@ import { useAuthStore } from '@/stores/auth'
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const form = reactive<LoginCredentials>({ account: '', password: '', remember: true })
+const rememberedCredentials = restoreRememberedCredentials()
+const form = reactive<LoginCredentials>({
+  account: rememberedCredentials?.account ?? 'admin',
+  password: rememberedCredentials?.password ?? '12345678',
+  remember: true,
+})
+const rememberPassword = ref(rememberedCredentials !== null)
 const errors = reactive({ account: '', password: '' })
 const validationAttempt = ref(0)
 const submitting = ref(false)
 const errorMessage = ref('')
+
+const handleRememberPasswordChange = () => {
+  if (!rememberPassword.value) clearRememberedCredentials()
+}
 
 const handleSubmit = async () => {
   if (submitting.value) return
@@ -78,6 +114,11 @@ const handleSubmit = async () => {
   submitting.value = true
   try {
     await authStore.login(form)
+    if (rememberPassword.value) {
+      saveRememberedCredentials({ account: form.account.trim(), password: form.password })
+    } else {
+      clearRememberedCredentials()
+    }
     await router.replace(getSafeRedirect(route.query.redirect))
   } catch (error) {
     errorMessage.value = error instanceof ApiError ? error.message : '登录失败，请稍后重试'
@@ -103,10 +144,16 @@ const handleSubmit = async () => {
     line-height: 1.5;
   }
 
-  &__remember {
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: start;
+    gap: 8px 24px;
+  }
+
+  &__option {
     display: inline-flex;
     align-items: center;
-    justify-self: start;
     gap: 8px;
     min-height: 20px;
     color: var(--el-text-color-regular);
