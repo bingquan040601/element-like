@@ -38,6 +38,20 @@ describe('ProfileDialog', () => {
     expect(wrapper?.find('input[name="username"]').exists()).toBe(false)
     expect(wrapper?.find('.profile__readonly').text()).toContain('huangbingquan')
     expect(wrapper?.find('.profile__readonly').text()).toContain('用户 ID')
+    expect(wrapper?.find('.profile__readonly').text()).toContain('最后登录时间')
+    expect(wrapper?.find('.profile__readonly').text()).toContain(
+      new Intl.DateTimeFormat('zh-CN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(mockUser.lastLoginAt as string)),
+    )
+    expect(wrapper?.find('.profile__readonly').text()).toContain('最后修改时间')
+    expect(wrapper?.find('.profile__readonly').text()).toContain(
+      new Intl.DateTimeFormat('zh-CN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(mockUser.updatedAt)),
+    )
     expect(wrapper?.find('button[type="submit"]').attributes('disabled')).toBeDefined()
   })
 

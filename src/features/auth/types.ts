@@ -6,6 +6,8 @@ export interface User {
   avatarUrl: string | null
   createdAt: string
   updatedAt: string
+  /** 尚未登录或旧接口未返回时为空。 */
+  lastLoginAt?: string | null
 }
 
 /** 后端登录 / 注册成功时返回的统一鉴权数据。 */

@@ -1,6 +1,7 @@
-import type { User } from './types'
+import type { LoginPayload, User } from './types'
 
 const SESSION_STORAGE_KEY = 'element-like.auth.session.v2'
+const REMEMBERED_CREDENTIALS_STORAGE_KEY = 'element-like.auth.remembered-credentials.v1'
 
 export interface AuthSession {
   accessToken: string
@@ -40,13 +41,55 @@ export const clearAuthSession = (): void => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
+export const clearRememberedCredentials = (): void => {
+  try {
+    getStorage('localStorage')?.removeItem(REMEMBERED_CREDENTIALS_STORAGE_KEY)
+  } catch {
+    // 浏览器禁用存储时无需额外处理。
+  }
+}
+
+export const restoreRememberedCredentials = (): LoginPayload | null => {
+  try {
+    const raw = getStorage('localStorage')?.getItem(REMEMBERED_CREDENTIALS_STORAGE_KEY)
+    if (!raw) return null
+    const credentials: unknown = JSON.parse(raw)
+    if (
+      !isRecord(credentials) ||
+      typeof credentials.account !== 'string' ||
+      typeof credentials.password !== 'string'
+    ) {
+      clearRememberedCredentials()
+      return null
+    }
+    return { account: credentials.account, password: credentials.password }
+  } catch {
+    clearRememberedCredentials()
+    return null
+  }
+}
+
+export const saveRememberedCredentials = (credentials: LoginPayload): void => {
+  try {
+    getStorage('localStorage')?.setItem(
+      REMEMBERED_CREDENTIALS_STORAGE_KEY,
+      JSON.stringify(credentials),
+    )
+  } catch {
+    // 浏览器禁用存储时不影响正常登录。
+  }
+}
+
 const isUser = (value: unknown): value is User => {
   if (!isRecord(value)) return false
   return (
     ['id', 'username', 'email', 'nickname', 'createdAt', 'updatedAt'].every(
       (field) => typeof value[field] === 'string',
     ) &&
-    (value.avatarUrl === null || typeof value.avatarUrl === 'string')
+    (value.avatarUrl === null || typeof value.avatarUrl === 'string') &&
+    (value.lastLoginAt === undefined ||
+      value.lastLoginAt === null ||
+      typeof value.lastLoginAt === 'string')
   )
 }
 

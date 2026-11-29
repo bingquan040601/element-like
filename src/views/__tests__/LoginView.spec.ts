@@ -55,9 +55,37 @@ describe('LoginView', () => {
     expect(context.authStore.isAuthenticated).toBe(true)
   })
 
+  it('remembers, restores, and clears the login credentials', async () => {
+    const getInput = (name: string) =>
+      wrapper?.find(`input[name="${name}"]`).element as HTMLInputElement
+
+    await mountLogin()
+    expect(getInput('account').value).toBe('admin')
+    expect(getInput('password').value).toBe('12345678')
+    expect(getInput('rememberPassword').checked).toBe(false)
+
+    await wrapper?.find('input[name="rememberPassword"]').setValue(true)
+    await submitValidForm()
+    wrapper?.unmount()
+
+    await mountLogin()
+    expect(getInput('account').value).toBe('huangbingquan')
+    expect(getInput('password').value).toBe('password123')
+    expect(getInput('rememberPassword').checked).toBe(true)
+
+    await wrapper?.find('input[name="rememberPassword"]').setValue(false)
+    wrapper?.unmount()
+
+    await mountLogin()
+    expect(getInput('account').value).toBe('admin')
+    expect(getInput('password').value).toBe('12345678')
+    expect(getInput('rememberPassword').checked).toBe(false)
+  })
+
   it('shakes only fields that fail required validation and can replay the animation', async () => {
     await mountLogin()
     await wrapper?.find('input[name="account"]').setValue('huangbingquan')
+    await wrapper?.find('input[name="password"]').setValue('')
     await wrapper?.find('form').trigger('submit')
     await flushPromises()
 
