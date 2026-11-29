@@ -13,6 +13,7 @@ export const mockUser: User = {
   avatarUrl: null,
   createdAt: '2026-11-17T08:00:00.000Z',
   updatedAt: '2026-11-17T08:00:00.000Z',
+  lastLoginAt: '2026-11-18T07:30:00.000Z',
 }
 
 export const mockAuthPayload: AuthPayload = {

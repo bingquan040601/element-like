@@ -46,7 +46,10 @@ const isUser = (value: unknown): value is User => {
     ['id', 'username', 'email', 'nickname', 'createdAt', 'updatedAt'].every(
       (field) => typeof value[field] === 'string',
     ) &&
-    (value.avatarUrl === null || typeof value.avatarUrl === 'string')
+    (value.avatarUrl === null || typeof value.avatarUrl === 'string') &&
+    (value.lastLoginAt === undefined ||
+      value.lastLoginAt === null ||
+      typeof value.lastLoginAt === 'string')
   )
 }
 

@@ -67,6 +67,14 @@
               <dt>注册时间</dt>
               <dd>{{ formatDate(user.createdAt) }}</dd>
             </div>
+            <div class="profile__row">
+              <dt>最后登录时间</dt>
+              <dd>{{ formatDate(user.lastLoginAt) }}</dd>
+            </div>
+            <div class="profile__row">
+              <dt>最后修改时间</dt>
+              <dd>{{ formatDate(user.updatedAt) }}</dd>
+            </div>
           </dl>
         </section>
       </form>
@@ -193,7 +201,8 @@ const handleClose = () => {
   if (!submitting.value) emit('close')
 }
 
-const formatDate = (value: string): string => {
+const formatDate = (value: string | null | undefined): string => {
+  if (!value) return '暂无记录'
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? value
@@ -333,7 +342,7 @@ const formatDate = (value: string): string => {
 
   &__row {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
     gap: 12px;
     padding: 8px 10px;
     border-radius: var(--el-border-radius-base);
