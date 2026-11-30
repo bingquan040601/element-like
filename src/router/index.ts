@@ -63,6 +63,18 @@ export const routes: RouteRecordRaw[] = [
     meta: { label: 'Pager' },
     component: () => import('@/views/PagerView.vue'),
   },
+  {
+    path: '/table',
+    name: 'table',
+    meta: { label: 'Table' },
+    component: () => import('@/views/TableView.vue'),
+  },
+  {
+    path: '/count-up',
+    name: 'count-up',
+    meta: { label: 'CountUp' },
+    component: () => import('@/views/CountUpView.vue'),
+  },
   // 兼容早期占位页的拼写错误路由。
   { path: '/parger', redirect: '/pager' },
   {

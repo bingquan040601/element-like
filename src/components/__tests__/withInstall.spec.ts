@@ -48,6 +48,8 @@ describe('withInstall 按需安装', () => {
       'Tooltip',
       'Dropdown',
       'VirtualList',
+      'CountUp',
+      'Table',
     ]
     names.forEach((name) => {
       expect(app.component(`ElLike-${name}`)).toBeDefined()
