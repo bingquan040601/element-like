@@ -23,6 +23,22 @@ export const ElLikeTooltip: SFCWithInstall<Component>
 export const ElLikeDropdown: SFCWithInstall<Component>
 export const ElLikeVirtualList: SFCWithInstall<Component>
 export const ElLikeCascader: SFCWithInstall<Component>
+export const ElLikeCountUp: SFCWithInstall<Component>
+
+export type CountUpEasingName = 'linear' | 'easeOut' | 'easeInOut'
+export type CountUpEasingFunction = (progress: number) => number
+export type CountUpEasing = CountUpEasingName | CountUpEasingFunction
+export type CountUpFormatter = (value: number) => string
+export interface CountUpExpose {
+  start: () => void
+  pause: () => void
+  resume: () => void
+  reset: () => void
+}
+export interface CountUpSlotProps {
+  value: number
+  formattedValue: string
+}
 
 export type CascaderNodeValue = string | number
 export type CascaderValue = CascaderNodeValue | CascaderNodeValue[] | CascaderNodeValue[][] | null
@@ -100,6 +116,7 @@ declare const _default: {
   ElLikeDropdown: typeof ElLikeDropdown
   ElLikeVirtualList: typeof ElLikeVirtualList
   ElLikeCascader: typeof ElLikeCascader
+  ElLikeCountUp: typeof ElLikeCountUp
 }
 
 export default _default
@@ -117,5 +134,6 @@ declare module 'vue' {
     ElLikeDropdown: typeof ElLikeDropdown
     ElLikeVirtualList: typeof ElLikeVirtualList
     ElLikeCascader: typeof ElLikeCascader
+    ElLikeCountUp: typeof ElLikeCountUp
   }
 }
