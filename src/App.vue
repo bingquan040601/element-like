@@ -8,11 +8,25 @@
           <span class="app-brand__logo" aria-hidden="true"></span>
           <span class="app-brand__name">Element-Like</span>
         </RouterLink>
-        <nav class="app-nav" aria-label="组件导航">
-          <RouterLink v-for="item in navItems" :key="item.name" :to="{ name: item.name }">
-            {{ item.label }}
-          </RouterLink>
-        </nav>
+        <div
+          class="app-header__nav"
+          :class="{
+            'is-scrollable-left': canScrollLeft,
+            'is-scrollable-right': canScrollRight,
+          }"
+        >
+          <nav
+            ref="navRef"
+            class="app-nav"
+            aria-label="组件导航"
+            @scroll="updateNavScrollState"
+            @wheel="handleNavWheel"
+          >
+            <RouterLink v-for="item in navItems" :key="item.name" :to="{ name: item.name }">
+              {{ item.label }}
+            </RouterLink>
+          </nav>
+        </div>
         <UserMenu />
       </div>
     </header>
@@ -23,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import UserMenu from '@/features/auth/components/UserMenu.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -32,6 +46,9 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const isBlankLayout = computed(() => route.meta.layout === 'blank')
+const navRef = ref<HTMLElement>()
+const canScrollLeft = ref(false)
+const canScrollRight = ref(false)
 
 // 登录 / 刷新后通过 /users/me 校验 token 并同步最新资料。
 // 网络暂时失败时保留本地会话；401 由 HTTP 层统一清理并跳转登录页。
@@ -50,6 +67,78 @@ watch(
 const navItems = router.options.routes.flatMap((item) =>
   item.name && item.meta?.label ? [{ name: item.name, label: item.meta.label }] : [],
 )
+
+const updateNavScrollState = () => {
+  const nav = navRef.value
+  if (!nav) {
+    canScrollLeft.value = false
+    canScrollRight.value = false
+    return
+  }
+
+  const maxScrollLeft = Math.max(0, nav.scrollWidth - nav.clientWidth)
+  canScrollLeft.value = nav.scrollLeft > 1
+  canScrollRight.value = nav.scrollLeft < maxScrollLeft - 1
+}
+
+const handleNavWheel = (event: WheelEvent) => {
+  const nav = navRef.value
+  if (!nav || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+
+  const maxScrollLeft = Math.max(0, nav.scrollWidth - nav.clientWidth)
+  const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY
+  const canScroll =
+    (delta < 0 && nav.scrollLeft > 0) || (delta > 0 && nav.scrollLeft < maxScrollLeft)
+  if (!canScroll) return
+
+  event.preventDefault()
+  nav.scrollLeft = Math.min(maxScrollLeft, Math.max(0, nav.scrollLeft + delta))
+  updateNavScrollState()
+}
+
+const revealActiveNavItem = async (behavior: ScrollBehavior) => {
+  await nextTick()
+  const nav = navRef.value
+  const activeItem = nav?.querySelector<HTMLElement>('.router-link-active')
+  if (!nav || !activeItem) return
+
+  const navRect = nav.getBoundingClientRect()
+  const itemRect = activeItem.getBoundingClientRect()
+  let offset = 0
+  if (itemRect.left < navRect.left) offset = itemRect.left - navRect.left - 12
+  else if (itemRect.right > navRect.right) offset = itemRect.right - navRect.right + 12
+
+  if (offset !== 0) {
+    const maxScrollLeft = Math.max(0, nav.scrollWidth - nav.clientWidth)
+    const left = Math.min(maxScrollLeft, Math.max(0, nav.scrollLeft + offset))
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (typeof nav.scrollTo === 'function') {
+      nav.scrollTo({ left, behavior: reduceMotion ? 'auto' : behavior })
+    } else {
+      nav.scrollLeft = left
+    }
+  }
+  updateNavScrollState()
+}
+
+watch(
+  () => route.name,
+  (_, previousName) => {
+    void revealActiveNavItem(previousName ? 'smooth' : 'auto')
+  },
+  { immediate: true, flush: 'post' },
+)
+
+onMounted(() => {
+  window.addEventListener('resize', updateNavScrollState)
+  updateNavScrollState()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateNavScrollState)
+})
 </script>
 
 <style scoped lang="scss">
@@ -71,6 +160,40 @@ const navItems = router.options.routes.flatMap((item) =>
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 24px;
+  }
+
+  &__nav {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+
+    &::before,
+    &::after {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      content: '';
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--el-transition-duration-fast);
+    }
+
+    &::before {
+      left: 0;
+      background: linear-gradient(to right, var(--el-bg-color), transparent);
+    }
+
+    &::after {
+      right: 0;
+      background: linear-gradient(to left, var(--el-bg-color), transparent);
+    }
+
+    &.is-scrollable-left::before,
+    &.is-scrollable-right::after {
+      opacity: 1;
+    }
   }
 }
 
@@ -98,9 +221,35 @@ const navItems = router.options.routes.flatMap((item) =>
 
 .app-nav {
   display: flex;
-  flex: 1;
   min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--el-border-color) transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--el-border-radius-round);
+    background-color: var(--el-border-color);
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: var(--el-text-color-secondary);
+  }
 
   a {
     position: relative;

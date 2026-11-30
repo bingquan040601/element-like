@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
@@ -9,6 +10,17 @@ import { setupAuthTest } from './helpers/auth'
 
 let wrapper: VueWrapper | undefined
 let context: ReturnType<typeof setupAuthTest>
+
+const mountApp = async (path: string) => {
+  const router = createAppRouter(createMemoryHistory())
+  await router.push(path)
+  await router.isReady()
+
+  wrapper = mount(App, {
+    global: { plugins: [context.pinia, router, ElementLike] },
+  })
+  return router
+}
 
 describe('App', () => {
   beforeEach(() => {
@@ -23,30 +35,81 @@ describe('App', () => {
 
   it('renders navigation and the user menu for an authenticated user', async () => {
     await context.login()
-    const router = createAppRouter(createMemoryHistory())
-    await router.push('/icon')
-    await router.isReady()
+    await mountApp('/icon')
 
-    wrapper = mount(App, {
-      global: { plugins: [context.pinia, router, ElementLike] },
-    })
-
-    expect(wrapper.text()).toContain('Button')
-    expect(wrapper.text()).toContain('Icon')
-    expect(wrapper.find('.user-menu__trigger').exists()).toBe(true)
-    expect(wrapper.find('.user-menu__name').text()).toBe('Timmy')
+    expect(wrapper?.text()).toContain('Button')
+    expect(wrapper?.text()).toContain('Icon')
+    expect(wrapper?.find('.user-menu__trigger').exists()).toBe(true)
+    expect(wrapper?.find('.user-menu__name').text()).toBe('Timmy')
   })
 
   it('uses the blank layout without navigation on the login page', async () => {
-    const router = createAppRouter(createMemoryHistory())
-    await router.push('/login')
-    await router.isReady()
+    await mountApp('/login')
 
-    wrapper = mount(App, {
-      global: { plugins: [context.pinia, router, ElementLike] },
+    expect(wrapper?.find('.app-header').exists()).toBe(false)
+    expect(wrapper?.find('.auth-card h1').text()).toBe('欢迎回来')
+  })
+
+  it('updates overflow indicators and scrolls horizontally with the mouse wheel', async () => {
+    await context.login()
+    await mountApp('/icon')
+
+    const nav = wrapper!.find('.app-nav')
+    Object.defineProperties(nav.element, {
+      scrollWidth: { value: 400, configurable: true },
+      clientWidth: { value: 200, configurable: true },
+      scrollLeft: { value: 0, writable: true, configurable: true },
+    })
+    await nav.trigger('scroll')
+
+    const container = wrapper!.find('.app-header__nav')
+    expect(container.classes()).not.toContain('is-scrollable-left')
+    expect(container.classes()).toContain('is-scrollable-right')
+
+    const wheel = new WheelEvent('wheel', { deltaY: 100, cancelable: true })
+    nav.element.dispatchEvent(wheel)
+    await nextTick()
+    expect(nav.element.scrollLeft).toBe(100)
+    expect(wheel.defaultPrevented).toBe(true)
+    expect(container.classes()).toContain('is-scrollable-left')
+    expect(container.classes()).toContain('is-scrollable-right')
+
+    nav.element.scrollLeft = 200
+    await nav.trigger('scroll')
+    expect(container.classes()).toContain('is-scrollable-left')
+    expect(container.classes()).not.toContain('is-scrollable-right')
+
+    const endWheel = new WheelEvent('wheel', { deltaY: 100, cancelable: true })
+    nav.element.dispatchEvent(endWheel)
+    expect(endWheel.defaultPrevented).toBe(false)
+  })
+
+  it('reveals the active navigation item after route changes', async () => {
+    await context.login()
+    const router = await mountApp('/icon')
+
+    const nav = wrapper!.find('.app-nav').element
+    const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+    Object.defineProperties(nav, {
+      scrollWidth: { value: 500, configurable: true },
+      clientWidth: { value: 200, configurable: true },
+      scrollLeft: { value: 0, writable: true, configurable: true },
+      scrollTo: { value: scrollTo, configurable: true },
+    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this === nav) return { left: 0, right: 200 } as DOMRect
+      if (this.classList.contains('router-link-active')) {
+        return { left: 240, right: 320 } as DOMRect
+      }
+      return { left: 0, right: 0 } as DOMRect
     })
 
-    expect(wrapper.find('.app-header').exists()).toBe(false)
-    expect(wrapper.find('.auth-card h1').text()).toBe('欢迎回来')
+    await router.push('/color')
+    await nextTick()
+    await nextTick()
+
+    expect(scrollTo).toHaveBeenCalledWith({ left: 132, behavior: 'smooth' })
   })
 })
