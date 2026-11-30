@@ -205,11 +205,37 @@ onBeforeUnmount(() => {
   text-decoration: none;
 
   &__logo {
-    width: 22px;
-    height: 22px;
+    position: relative;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
     margin-right: 10px;
-    border-radius: var(--el-border-radius-base);
-    background-color: var(--el-color-primary);
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--el-color-primary) 24%, transparent);
+
+    &::before,
+    &::after {
+      position: absolute;
+      border-radius: 2px;
+      background: var(--el-color-white);
+      content: '';
+    }
+
+    &::before {
+      top: 7px;
+      left: 7px;
+      width: 12px;
+      height: 12px;
+    }
+
+    &::after {
+      right: 6px;
+      bottom: 6px;
+      width: 7px;
+      height: 7px;
+      background: var(--el-color-primary-light-5);
+    }
   }
 
   &__name {
