@@ -23,6 +23,7 @@ import ElLikeDropdown from './components/Dropdown'
 import ElLikeVirtualList from './components/VirtualList'
 import ElLikeCascader from './components/Cascader'
 import ElLikeCountUp from './components/CountUp'
+import ElLikeTable from './components/Table'
 
 // 全部组件清单（新增组件在此登记，install 与按需导出共用同一份）
 const componentArr = [
@@ -38,6 +39,7 @@ const componentArr = [
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeTable,
 ]
 
 // app.use(ElementLike) 时的安装函数：逐个调用组件的 install。
@@ -63,6 +65,7 @@ export {
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeTable,
 }
 export type {
   CountUpEasing,
@@ -72,6 +75,36 @@ export type {
   CountUpFormatter,
   CountUpSlotProps,
 } from './components/CountUp/props'
+export type {
+  TableBorder,
+  TableCellCallbackProps,
+  TableCellSlotProps,
+  TableChangeAction,
+  TableChangeExtra,
+  TableCheckboxProps,
+  TableColumn,
+  TableData,
+  TableExpandProps,
+  TableExpandSlotProps,
+  TableExpose,
+  TableFilterOption,
+  TableFilterValue,
+  TableFilters,
+  TableFixed,
+  TableKey,
+  TableLoading,
+  TablePagePosition,
+  TablePagination,
+  TablePaginationState,
+  TableProps,
+  TableRowSelection,
+  TableScroll,
+  TableSize,
+  TableSortDirection,
+  TableSorter,
+  TableSorterFn,
+  TableSorterInfo,
+} from './components/Table/props'
 export type {
   CascaderBeforeFilter,
   CascaderConfig,
@@ -108,4 +141,5 @@ export default {
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeTable,
 }

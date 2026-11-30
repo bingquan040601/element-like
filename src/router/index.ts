@@ -64,6 +64,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/PagerView.vue'),
   },
   {
+    path: '/table',
+    name: 'table',
+    meta: { label: 'Table' },
+    component: () => import('@/views/TableView.vue'),
+  },
+  {
     path: '/count-up',
     name: 'count-up',
     meta: { label: 'CountUp' },
