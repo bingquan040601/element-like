@@ -92,6 +92,35 @@
     border-radius: var(--el-border-radius-circle);
   }
 
+  // 流光只绘制在按钮背景之上，内容单独提层，避免文字和图标被高光覆盖
+  &.is-shine:not(:disabled) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    &::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 35%,
+        var(--el-button-shine-color, rgb(255 255 255 / 55%)) 50%,
+        transparent 65%
+      );
+      content: '';
+      pointer-events: none;
+      transform: translateX(-100%);
+      animation: el-like-button-shine var(--el-button-shine-duration, 2.8s) ease-in-out infinite;
+    }
+
+    .el-like-button__icon,
+    .el-like-button__content {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
   // default 朴素按钮只收窄交互背景，其余状态继续消费默认变量
   &--default.is-plain {
     --el-button-hover-bg-color: var(--el-fill-color-blank);
@@ -151,5 +180,23 @@
         --el-button-disabled-border-color: var(--el-color-#{$type}-light-8);
       }
     }
+  }
+}
+
+@keyframes el-like-button-shine {
+  0%,
+  20% {
+    transform: translateX(-100%);
+  }
+
+  65%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-like-button.is-shine::before {
+    animation: none;
   }
 }

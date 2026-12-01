@@ -2,7 +2,7 @@
   <div class="button-page">
     <h1>按钮 Button</h1>
     <p class="button-page__intro">
-      支持语义主题、三种尺寸、朴素/圆角/圆形形态，以及图标、禁用和加载状态。
+      支持语义主题、三种尺寸、朴素/圆角/圆形形态，以及流光、图标、禁用和加载状态。
     </p>
 
     <section class="button-section">
@@ -57,6 +57,16 @@
         <el-like-button type="primary" icon="paper-plane">发送</el-like-button>
         <el-like-button type="success" icon="check">完成</el-like-button>
         <el-like-button type="danger" icon="trash">删除</el-like-button>
+      </div>
+    </section>
+
+    <section class="button-section">
+      <h2>流光按钮 shine</h2>
+      <div class="button-row">
+        <el-like-button type="primary" shine>主要按钮</el-like-button>
+        <el-like-button type="success" shine round>成功按钮</el-like-button>
+        <el-like-button type="warning" shine plain>警告按钮</el-like-button>
+        <el-like-button type="danger" shine icon="paper-plane">发送</el-like-button>
       </div>
     </section>
 
