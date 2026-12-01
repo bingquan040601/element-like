@@ -78,6 +78,16 @@
 
 图标仅作为装饰，不会对辅助技术重复朗读；按钮含义应由默认插槽文字或 `aria-label` 提供。
 
+## 流光按钮
+
+添加 `shine` 后，一道柔和的流光会周期性扫过按钮。流光仅作为装饰，不影响文字、图标和点击交互；按钮禁用或加载时不会显示。系统开启“减少动态效果”后，流光动画会自动停用。
+
+```vue
+<el-like-button type="primary" shine>主要按钮</el-like-button>
+<el-like-button type="success" shine round>成功按钮</el-like-button>
+<el-like-button type="warning" shine plain>警告按钮</el-like-button>
+```
+
 ## 禁用状态
 
 添加 `disabled` 后，原生按钮会被禁用，无法触发点击事件：
@@ -209,6 +219,7 @@ function focusButton() {
 | plain       | 是否为朴素按钮                           | boolean | —                                                     | false   |
 | round       | 是否为圆角按钮                           | boolean | —                                                     | false   |
 | circle      | 是否为圆形按钮                           | boolean | —                                                     | false   |
+| shine       | 是否显示流光效果                         | boolean | —                                                     | false   |
 | disabled    | 是否禁用                                 | boolean | —                                                     | false   |
 | loading     | 是否加载中；加载时禁止点击并显示加载图标 | boolean | —                                                     | false   |
 | icon        | 图标名称，不含 `fa-` 前缀                | string  | fontawesome solid 图标名                              | —       |

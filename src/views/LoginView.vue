@@ -78,8 +78,8 @@ import {
 } from '@/features/auth/authStorage'
 import AuthFormField from '@/features/auth/components/AuthFormField.vue'
 import AuthPageLayout from '@/features/auth/components/AuthPageLayout.vue'
-import { getSafeRedirect } from '@/features/auth'
-import type { LoginCredentials } from '@/features/auth'
+import type { LoginCredentials } from '@/features/auth/types'
+import { getSafeRedirect } from '@/features/auth/utils'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()

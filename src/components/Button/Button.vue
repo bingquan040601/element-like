@@ -9,6 +9,7 @@
         'is-plain': plain,
         'is-round': round,
         'is-circle': circle,
+        'is-shine': shine,
         'is-disabled': disabled,
         'is-loading': loading,
       },

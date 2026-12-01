@@ -16,6 +16,7 @@ const mountButton = (
     plain?: boolean
     round?: boolean
     circle?: boolean
+    shine?: boolean
     disabled?: boolean
     loading?: boolean
     icon?: string
@@ -62,6 +63,11 @@ describe('ElLike-Button', () => {
     const wrapper = mountButton({ plain: true, round: true, circle: true })
 
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['is-plain', 'is-round', 'is-circle']))
+  })
+
+  it('only applies the shine class when enabled', () => {
+    expect(mountButton().classes()).not.toContain('is-shine')
+    expect(mountButton({ shine: true }).classes()).toContain('is-shine')
   })
 
   it('emits click with the native mouse event', async () => {

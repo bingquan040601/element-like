@@ -1,11 +1,13 @@
 import { fileURLToPath, URL } from 'node:url'
+import { constants as zlibConstants } from 'node:zlib'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import { compression } from 'vite-plugin-compression2'
+import { compression, defineAlgorithm } from 'vite-plugin-compression2'
 import { codeInspectorPlugin } from 'code-inspector-plugin'
+import { productionMinify } from './vite.config.shared.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -32,12 +34,49 @@ export default defineConfig({
     vue(),
     vueJsx(),
     vueDevTools(),
-    // 构建时为文本资源生成 .br 旁文件；保留原文件供不支持 Brotli 的客户端回退。
+    // 构建时生成高压缩率的 .br / .gz 旁文件；服务器按 Accept-Encoding 选择，
+    // 原文件继续保留，供不支持预压缩或对应编码的客户端回退。
     compression({
-      algorithms: ['brotliCompress'],
+      algorithms: [
+        defineAlgorithm('gzip', { level: 9 }),
+        defineAlgorithm('brotliCompress', {
+          params: {
+            [zlibConstants.BROTLI_PARAM_QUALITY]: 11,
+          },
+        }),
+      ],
+      // 小文件压缩收益有限，同时减少构建耗时和部署文件数量。
+      threshold: 1024,
       deleteOriginalAssets: false,
     }),
   ],
+  build: {
+    // 与 Vite 默认的现代浏览器基线保持一致，目标浏览器均原生支持 modulepreload。
+    target: 'baseline-widely-available',
+    modulePreload: { polyfill: false },
+    minify: 'oxc',
+    cssMinify: 'lightningcss',
+    sourcemap: false,
+    rolldownOptions: {
+      output: {
+        minify: productionMinify,
+        codeSplitting: {
+          groups: [
+            {
+              name: 'fontawesome',
+              test: /node_modules[\\/]@fortawesome[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vue-vendor',
+              test: /node_modules[\\/](?:@vue|vue|vue-router|pinia)[\\/]/,
+              priority: 10,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     // 固定开发服务器端口为 1024。
     // 解决的问题：Vite 默认端口是 5173，且被占用时会自动顺延（5174、5175……），

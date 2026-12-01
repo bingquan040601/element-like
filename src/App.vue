@@ -37,11 +37,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import UserMenu from '@/features/auth/components/UserMenu.vue'
 import { useAuthStore } from '@/stores/auth'
 
+// blank 布局不会渲染用户菜单；异步加载避免登录页连带下载菜单及其弹窗依赖。
+const UserMenu = defineAsyncComponent(() => import('@/features/auth/components/UserMenu.vue'))
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()

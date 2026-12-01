@@ -7,6 +7,7 @@ import { resolve, dirname } from 'node:path'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { productionMinify } from './vite.config.shared.ts'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -30,13 +31,20 @@ export default defineConfig({
       cssFileName: 'style',
       formats: ['es'],
     },
-    rollupOptions: {
+    minify: 'oxc',
+    cssMinify: 'lightningcss',
+    sourcemap: false,
+    rolldownOptions: {
       external: [
         'vue',
         '@fortawesome/fontawesome-svg-core',
         '@fortawesome/free-solid-svg-icons',
         '@fortawesome/vue-fontawesome',
       ],
+      output: {
+        // 覆盖 ES 库默认的 codegen: false，同时压缩空格并保留 PURE 注释。
+        minify: productionMinify,
+      },
     },
   },
 })

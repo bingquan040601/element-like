@@ -1,7 +1,7 @@
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import App from './App.vue'
-import ElementLike from '@/bundle'
+import SiteComponents from '@/site'
 import { configureHttpClient } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
 import router from './router'
@@ -10,7 +10,7 @@ import './styles/index.scss'
 const app = createApp(App)
 const pinia = createPinia()
 
-app.use(ElementLike)
+app.use(SiteComponents)
 app.use(pinia)
 app.use(router)
 
@@ -30,4 +30,6 @@ configureHttpClient({
   },
 })
 
+// 等首次导航与鉴权守卫完成后再渲染，避免登录页短暂落入默认布局并加载用户菜单。
+await router.isReady()
 app.mount('#app')

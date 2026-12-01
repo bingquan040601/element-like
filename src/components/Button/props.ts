@@ -33,6 +33,8 @@ export const buttonProps = {
   round: Boolean,
   /** 是否为圆形按钮 */
   circle: Boolean,
+  /** 是否显示周期性扫过的流光 */
+  shine: Boolean,
   /** 是否禁用 */
   disabled: Boolean,
   /** 是否加载中；加载中会显示旋转图标并禁止点击 */
