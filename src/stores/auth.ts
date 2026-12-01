@@ -75,11 +75,14 @@ export const useAuthStore = defineStore('auth', {
       clearAuthSession()
     },
 
-    async login({ remember, ...credentials }: LoginCredentials) {
-      const payload = await authService.login({
-        account: credentials.account.trim(),
-        password: credentials.password,
-      })
+    async login({ remember, ...credentials }: LoginCredentials, signal?: AbortSignal) {
+      const payload = await authService.login(
+        {
+          account: credentials.account.trim(),
+          password: credentials.password,
+        },
+        signal,
+      )
       this.setSession(payload, remember)
       return payload.user
     },

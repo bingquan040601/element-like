@@ -30,16 +30,21 @@ describe('apiAuthService', () => {
     vi.unstubAllGlobals()
   })
 
-  it('posts login credentials without attaching a token', async () => {
+  it('posts login credentials without attaching a token and forwards the abort signal', async () => {
     fetchMock.mockResolvedValue(success(mockAuthPayload))
+    const controller = new AbortController()
 
     await expect(
-      apiAuthService.login({ account: 'huangbingquan', password: 'password123' }),
+      apiAuthService.login(
+        { account: 'huangbingquan', password: 'password123' },
+        controller.signal,
+      ),
     ).resolves.toEqual(mockAuthPayload)
 
     const [url, init] = getCall()
     expect(url).toBe('/api/v1/auth/login')
     expect(init.method).toBe('POST')
+    expect(init.signal).toBe(controller.signal)
     expect(JSON.parse(init.body as string)).toEqual({
       account: 'huangbingquan',
       password: 'password123',
@@ -114,6 +119,15 @@ describe('apiAuthService', () => {
         newPassword: 'short',
       }),
     ).rejects.toMatchObject({ status: 400, code: 'VALIDATION_ERROR', details })
+  })
+
+  it('preserves AbortError instead of converting it to a network error', async () => {
+    const abortError = new DOMException('The operation was aborted', 'AbortError')
+    fetchMock.mockRejectedValue(abortError)
+
+    await expect(
+      apiAuthService.login({ account: 'huangbingquan', password: 'password123' }),
+    ).rejects.toBe(abortError)
   })
 
   it('notifies 401 handling for protected requests but not for login', async () => {

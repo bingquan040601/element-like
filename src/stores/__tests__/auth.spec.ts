@@ -24,10 +24,13 @@ describe('auth store', () => {
     expect(context.authStore.isAuthenticated).toBe(true)
     expect(localStorage.getItem('element-like.auth.session.v2')).toContain('test-token')
     expect(sessionStorage.getItem('element-like.auth.session.v2')).toBeNull()
-    expect(context.api.login).toHaveBeenCalledWith({
-      account: 'huangbingquan',
-      password: 'password123',
-    })
+    expect(context.api.login).toHaveBeenCalledWith(
+      {
+        account: 'huangbingquan',
+        password: 'password123',
+      },
+      undefined,
+    )
   })
 
   it('normalizes registration data and omits an empty nickname', async () => {

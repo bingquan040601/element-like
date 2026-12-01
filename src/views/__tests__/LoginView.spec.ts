@@ -48,10 +48,13 @@ describe('LoginView', () => {
       expect(router.currentRoute.value.fullPath).toBe('/button?section=basic')
     })
 
-    expect(context.api.login).toHaveBeenCalledWith({
-      account: 'huangbingquan',
-      password: 'password123',
-    })
+    expect(context.api.login).toHaveBeenCalledWith(
+      {
+        account: 'huangbingquan',
+        password: 'password123',
+      },
+      expect.any(AbortSignal),
+    )
     expect(context.authStore.isAuthenticated).toBe(true)
   })
 
@@ -100,6 +103,35 @@ describe('LoginView', () => {
     await wrapper?.find('form').trigger('submit')
     await flushPromises()
     expect(password?.classes()).toContain('is-shaking')
+  })
+
+  it('stops success side effects when unmount aborts the login request', async () => {
+    let loginSignal: AbortSignal | undefined
+    context.api.login.mockImplementation(
+      (_payload, signal) =>
+        new Promise<never>((_, reject) => {
+          loginSignal = signal
+          signal?.addEventListener(
+            'abort',
+            () => reject(new DOMException('The operation was aborted', 'AbortError')),
+            { once: true },
+          )
+        }),
+    )
+    const router = await mountLogin('/button')
+    const replaceSpy = vi.spyOn(router, 'replace')
+
+    await wrapper?.find('input[name="account"]').setValue('huangbingquan')
+    await wrapper?.find('input[name="password"]').setValue('password123')
+    await wrapper?.find('form').trigger('submit')
+    expect(loginSignal).toBeDefined()
+
+    wrapper?.unmount()
+    await flushPromises()
+
+    expect(loginSignal?.aborted).toBe(true)
+    expect(replaceSpy).not.toHaveBeenCalled()
+    expect(context.authStore.isAuthenticated).toBe(false)
   })
 
   it('shows a service error and stays on login for invalid credentials', async () => {

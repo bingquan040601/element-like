@@ -9,11 +9,12 @@ import type {
 } from '../types'
 import type { AuthService } from './authService'
 
-const login = (payload: LoginPayload): Promise<AuthPayload> =>
+const login = (payload: LoginPayload, signal?: AbortSignal): Promise<AuthPayload> =>
   request<AuthPayload>('/auth/login', {
     method: 'POST',
     body: payload,
     auth: false,
+    signal,
   })
 
 const register = (payload: RegisterPayload): Promise<AuthPayload> =>
