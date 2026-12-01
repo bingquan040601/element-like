@@ -4,7 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.vue'
-import ElementLike from '../bundle'
+import SiteComponents from '../site'
 import { createAppRouter } from '../router'
 import { setupAuthTest } from './helpers/auth'
 
@@ -17,7 +17,7 @@ const mountApp = async (path: string) => {
   await router.isReady()
 
   wrapper = mount(App, {
-    global: { plugins: [context.pinia, router, ElementLike] },
+    global: { plugins: [context.pinia, router, SiteComponents] },
   })
   return router
 }
@@ -39,8 +39,23 @@ describe('App', () => {
 
     expect(wrapper?.text()).toContain('Button')
     expect(wrapper?.text()).toContain('Icon')
-    expect(wrapper?.find('.user-menu__trigger').exists()).toBe(true)
+    await vi.waitFor(() => {
+      expect(wrapper?.find('.user-menu__trigger').exists()).toBe(true)
+    })
     expect(wrapper?.find('.user-menu__name').text()).toBe('Timmy')
+  })
+
+  it('renders every Icon demo with the site-specific icon subset', async () => {
+    await context.login()
+    await mountApp('/icon')
+
+    await vi.waitFor(() => {
+      const iconItems = wrapper!.findAll('.icon-item')
+      expect(iconItems.length).toBeGreaterThan(0)
+      for (const item of iconItems) {
+        expect(item.find('svg').exists()).toBe(true)
+      }
+    })
   })
 
   it('uses the blank layout without navigation on the login page', async () => {
