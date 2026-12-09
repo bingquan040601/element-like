@@ -143,6 +143,7 @@ const revealActiveNavItem = async (behavior: ScrollBehavior) => {
 watch(
   () => route.name,
   (_, previousName) => {
+    console.log('Route changed from', previousName, 'to', route.name)
     void revealActiveNavItem(previousName ? 'smooth' : 'auto')
   },
   { immediate: true, flush: 'post' },
