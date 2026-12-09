@@ -55,6 +55,7 @@
         size="large"
         native-type="submit"
         :loading="submitting"
+        shine
       >
         {{ submitting ? '登录中…' : '登 录' }}
       </el-like-button>
@@ -169,11 +170,43 @@ const handleSubmit = async () => {
     cursor: pointer;
 
     input {
+      display: inline-grid;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      place-content: center;
       width: 16px;
       height: 16px;
       margin: 0;
-      accent-color: var(--el-color-primary);
+      border: 1px solid var(--el-border-color);
+      border-radius: var(--el-border-radius-small);
+      background-color: var(--el-bg-color);
+      appearance: none;
       cursor: pointer;
+
+      &::after {
+        width: 4px;
+        height: 8px;
+        margin-top: -2px;
+        border: solid var(--el-color-white);
+        border-width: 0 2px 2px 0;
+        content: '';
+        opacity: 0;
+        transform: rotate(45deg);
+      }
+
+      &:checked {
+        border-color: var(--el-color-primary);
+        background-color: var(--el-color-primary);
+
+        &::after {
+          opacity: 1;
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--el-color-primary-light-5);
+        outline-offset: 2px;
+      }
     }
   }
 
