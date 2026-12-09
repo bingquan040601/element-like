@@ -1,39 +1,47 @@
 <template>
-  <RouterView v-if="isBlankLayout" />
-
-  <template v-else>
-    <header class="app-header">
-      <div class="app-header__inner">
-        <RouterLink to="/" class="app-brand">
-          <span class="app-brand__logo" aria-hidden="true"></span>
-          <span class="app-brand__name">Element-Like</span>
-        </RouterLink>
-        <div
-          class="app-header__nav"
-          :class="{
-            'is-scrollable-left': canScrollLeft,
-            'is-scrollable-right': canScrollRight,
-          }"
+  <header v-if="!isBlankLayout" class="app-header">
+    <div class="app-header__inner">
+      <RouterLink to="/" class="app-brand">
+        <span class="app-brand__logo" aria-hidden="true"></span>
+        <span class="app-brand__name">Element-Like</span>
+      </RouterLink>
+      <div
+        class="app-header__nav"
+        :class="{
+          'is-scrollable-left': canScrollLeft,
+          'is-scrollable-right': canScrollRight,
+        }"
+      >
+        <nav
+          ref="navRef"
+          class="app-nav"
+          aria-label="组件导航"
+          @scroll="updateNavScrollState"
+          @wheel="handleNavWheel"
         >
-          <nav
-            ref="navRef"
-            class="app-nav"
-            aria-label="组件导航"
-            @scroll="updateNavScrollState"
-            @wheel="handleNavWheel"
-          >
-            <RouterLink v-for="item in navItems" :key="item.name" :to="{ name: item.name }">
-              {{ item.label }}
-            </RouterLink>
-          </nav>
-        </div>
-        <UserMenu />
+          <RouterLink v-for="item in navItems" :key="item.name" :to="{ name: item.name }">
+            {{ item.label }}
+          </RouterLink>
+        </nav>
       </div>
-    </header>
-    <main class="app-main">
-      <RouterView />
-    </main>
-  </template>
+      <UserMenu />
+    </div>
+  </header>
+
+  <RouterView v-slot="{ Component: PageComponent, route: pageRoute }">
+    <div class="app-viewport">
+      <Transition name="el-like-fade-up">
+        <div
+          :key="pageRoute.path"
+          class="app-page"
+          :class="pageRoute.meta.layout === 'blank' ? 'app-page--blank' : 'app-main'"
+          :role="pageRoute.meta.layout === 'blank' ? undefined : 'main'"
+        >
+          <component :is="PageComponent" />
+        </div>
+      </Transition>
+    </div>
+  </RouterView>
 </template>
 
 <script setup lang="ts">
@@ -135,6 +143,7 @@ const revealActiveNavItem = async (behavior: ScrollBehavior) => {
 watch(
   () => route.name,
   (_, previousName) => {
+    console.log('Route changed from', previousName, 'to', route.name)
     void revealActiveNavItem(previousName ? 'smooth' : 'auto')
   },
   { immediate: true, flush: 'post' },
@@ -330,6 +339,16 @@ onBeforeUnmount(() => {
         transform: scaleX(1);
       }
     }
+  }
+}
+
+.app-viewport {
+  position: relative;
+
+  // 左右都定位后，默认页的 auto 外边距在离场时仍能居中，宽度也不会跳变。
+  > .app-page.el-like-fade-up-leave-active {
+    right: 0;
+    width: auto;
   }
 }
 

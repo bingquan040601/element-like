@@ -14,6 +14,9 @@ export const install: (app: App) => void
 
 export const ElLikeIcon: SFCWithInstall<Component>
 export const ElLikeButton: SFCWithInstall<Component>
+export const ElLikeInput: SFCWithInstall<Component>
+export const ElLikeTabs: SFCWithInstall<Component>
+export const ElLikeTabPane: SFCWithInstall<Component>
 export const ElLikeCard: SFCWithInstall<Component>
 export const ElLikeDialog: SFCWithInstall<Component>
 export const ElLikePager: SFCWithInstall<Component>
@@ -24,7 +27,17 @@ export const ElLikeDropdown: SFCWithInstall<Component>
 export const ElLikeVirtualList: SFCWithInstall<Component>
 export const ElLikeCascader: SFCWithInstall<Component>
 export const ElLikeCountUp: SFCWithInstall<Component>
+export const ElLikeStaggerList: SFCWithInstall<Component>
 export const ElLikeTable: SFCWithInstall<Component>
+
+export type TabName = string | number
+
+export type InputType = 'text' | 'password' | 'email' | 'search' | 'tel' | 'url' | 'number'
+export interface InputExpose {
+  focus: () => void
+  blur: () => void
+  select: () => void
+}
 
 export type CountUpEasingName = 'linear' | 'easeOut' | 'easeInOut'
 export type CountUpEasingFunction = (progress: number) => number
@@ -39,6 +52,23 @@ export interface CountUpExpose {
 export interface CountUpSlotProps {
   value: number
   formattedValue: string
+}
+
+export type StaggerListKey = string | number | symbol
+export type StaggerListItemKey<T> = string | ((item: T, index: number) => StaggerListKey)
+export interface StaggerListProps<T = unknown> {
+  items: readonly T[]
+  itemKey?: StaggerListItemKey<T>
+  tag?: string
+  itemTag?: string
+  delay?: number
+  interval?: number
+  duration?: number
+  distance?: number
+}
+export interface StaggerListSlotProps<T = unknown> {
+  item: T
+  index: number
 }
 
 export type CascaderNodeValue = string | number
@@ -293,6 +323,9 @@ declare const _default: {
   install: (app: App) => void
   ElLikeIcon: typeof ElLikeIcon
   ElLikeButton: typeof ElLikeButton
+  ElLikeInput: typeof ElLikeInput
+  ElLikeTabs: typeof ElLikeTabs
+  ElLikeTabPane: typeof ElLikeTabPane
   ElLikeCard: typeof ElLikeCard
   ElLikeDialog: typeof ElLikeDialog
   ElLikePager: typeof ElLikePager
@@ -303,6 +336,7 @@ declare const _default: {
   ElLikeVirtualList: typeof ElLikeVirtualList
   ElLikeCascader: typeof ElLikeCascader
   ElLikeCountUp: typeof ElLikeCountUp
+  ElLikeStaggerList: typeof ElLikeStaggerList
   ElLikeTable: typeof ElLikeTable
 }
 
@@ -312,6 +346,9 @@ declare module 'vue' {
   export interface GlobalComponents {
     ElLikeIcon: typeof ElLikeIcon
     ElLikeButton: typeof ElLikeButton
+    ElLikeInput: typeof ElLikeInput
+    ElLikeTabs: typeof ElLikeTabs
+    ElLikeTabPane: typeof ElLikeTabPane
     ElLikeCard: typeof ElLikeCard
     ElLikeDialog: typeof ElLikeDialog
     ElLikePager: typeof ElLikePager

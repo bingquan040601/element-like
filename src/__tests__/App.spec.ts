@@ -11,13 +11,16 @@ import { setupAuthTest } from './helpers/auth'
 let wrapper: VueWrapper | undefined
 let context: ReturnType<typeof setupAuthTest>
 
-const mountApp = async (path: string) => {
+const mountApp = async (path: string, realTransition = false) => {
   const router = createAppRouter(createMemoryHistory())
   await router.push(path)
   await router.isReady()
 
   wrapper = mount(App, {
-    global: { plugins: [context.pinia, router, SiteComponents] },
+    global: {
+      plugins: [context.pinia, router, SiteComponents],
+      stubs: { transition: !realTransition },
+    },
   })
   return router
 }
@@ -97,6 +100,18 @@ describe('App', () => {
     const endWheel = new WheelEvent('wheel', { deltaY: 100, cancelable: true })
     nav.element.dispatchEvent(endWheel)
     expect(endWheel.defaultPrevented).toBe(false)
+  })
+
+  it('overlaps the leaving and entering pages during route changes', async () => {
+    await context.login()
+    const router = await mountApp('/icon', true)
+
+    await router.push('/button')
+    await nextTick()
+
+    expect(wrapper?.get('.app-page.el-like-fade-up-leave-active').text()).toContain('Icon')
+    expect(wrapper?.get('.app-page.el-like-fade-up-enter-active').text()).toContain('Button')
+    expect(wrapper?.findAll('.app-page')).toHaveLength(2)
   })
 
   it('reveals the active navigation item after route changes', async () => {

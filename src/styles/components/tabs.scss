@@ -1,0 +1,92 @@
+.el-like-tabs {
+  --el-tabs-header-height: 44px;
+  --el-tabs-text-color: var(--el-text-color-regular);
+  --el-tabs-active-color: var(--el-color-primary);
+
+  &__header {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: var(--el-border);
+    scrollbar-width: thin;
+  }
+
+  &__tab {
+    position: relative;
+    flex: 0 0 auto;
+    height: var(--el-tabs-header-height);
+    padding: 0 20px;
+    border: 0;
+    background: transparent;
+    color: var(--el-tabs-text-color);
+    font-family: inherit;
+    font-size: var(--el-font-size-base);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--el-transition-duration-fast);
+
+    &::after {
+      position: absolute;
+      right: 16px;
+      bottom: -1px;
+      left: 16px;
+      height: 2px;
+      border-radius: var(--el-border-radius-small);
+      background: var(--el-tabs-active-color);
+      content: '';
+      opacity: 0;
+      transform: scaleX(0.4);
+      transition:
+        opacity var(--el-transition-duration-fast),
+        transform var(--el-transition-duration-fast);
+    }
+
+    &:hover {
+      color: var(--el-tabs-active-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: -3px;
+    }
+
+    &.is-active {
+      color: var(--el-tabs-active-color);
+      font-weight: var(--el-font-weight-primary);
+
+      &::after {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+
+    &.is-disabled {
+      color: var(--el-disabled-text-color);
+      cursor: not-allowed;
+    }
+  }
+
+  // 新面板正常参与布局；旧面板由共享过渡类绝对定位，二者交错时容器不塌高。
+  &__content {
+    position: relative;
+    min-width: 0;
+    padding-top: 16px;
+  }
+}
+
+.el-like-tab-pane {
+  width: 100%;
+  color: var(--el-text-color-regular);
+  line-height: 1.7;
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-5);
+    outline-offset: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-like-tabs__tab,
+  .el-like-tabs__tab::after {
+    transition-duration: 0s;
+  }
+}

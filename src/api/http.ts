@@ -101,7 +101,9 @@ export const request = async <T>(path: string, options: RequestOptions = {}): Pr
       headers: requestHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
-  } catch {
+  } catch (error) {
+    // 主动取消不是网络故障，保留 AbortError 供 useFetch 或调用方识别。
+    if (isRecord(error) && error.name === 'AbortError') throw error
     throw new ApiError('无法连接服务器，请检查网络或后端服务', {
       status: 0,
       code: 'NETWORK_ERROR',

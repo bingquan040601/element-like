@@ -1,8 +1,11 @@
 // 全局样式聚合入口：先 token（供 reset 与各组件引用），再 reset，最后组件样式
 @use './vars';
 @use './reset';
+@use './transitions';
 @use './components/icon';
 @use './components/button';
+@use './components/input';
+@use './components/tabs';
 @use './components/card';
 @use './components/collapse';
 @use './components/dialog';
@@ -12,4 +15,5 @@
 @use './components/virtual-list';
 @use './components/cascader';
 @use './components/count-up';
+@use './components/stagger-list';
 @use './components/table';

@@ -55,6 +55,7 @@
         size="large"
         native-type="submit"
         :loading="submitting"
+        shine
       >
         {{ submitting ? '登录中…' : '登 录' }}
       </el-like-button>
@@ -68,9 +69,10 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/http'
+import { useFetch } from '@/composables/useFetch'
 import {
   clearRememberedCredentials,
   restoreRememberedCredentials,
@@ -94,8 +96,15 @@ const form = reactive<LoginCredentials>({
 const rememberPassword = ref(rememberedCredentials !== null)
 const errors = reactive({ account: '', password: '' })
 const validationAttempt = ref(0)
-const submitting = ref(false)
-const errorMessage = ref('')
+const {
+  error: loginError,
+  isLoading: submitting,
+  refetch: login,
+} = useFetch((signal) => authStore.login(form, signal), [], { immediate: false })
+const errorMessage = computed(() => {
+  if (!loginError.value) return ''
+  return loginError.value instanceof ApiError ? loginError.value.message : '登录失败，请稍后重试'
+})
 
 const handleRememberPasswordChange = () => {
   if (!rememberPassword.value) clearRememberedCredentials()
@@ -103,7 +112,7 @@ const handleRememberPasswordChange = () => {
 
 const handleSubmit = async () => {
   if (submitting.value) return
-  errorMessage.value = ''
+  loginError.value = null
   errors.account = form.account.trim() ? '' : '请输入用户名或邮箱'
   errors.password = form.password ? '' : '请输入密码'
   if (errors.account || errors.password) {
@@ -111,9 +120,10 @@ const handleSubmit = async () => {
     return
   }
 
-  submitting.value = true
   try {
-    await authStore.login(form)
+    const succeeded = await login()
+    if (!succeeded) return
+
     if (rememberPassword.value) {
       saveRememberedCredentials({ account: form.account.trim(), password: form.password })
     } else {
@@ -121,9 +131,8 @@ const handleSubmit = async () => {
     }
     await router.replace(getSafeRedirect(route.query.redirect))
   } catch (error) {
-    errorMessage.value = error instanceof ApiError ? error.message : '登录失败，请稍后重试'
-  } finally {
-    submitting.value = false
+    // refetch 已接管请求异常；这里保留存储或路由异常的原页面提示行为。
+    loginError.value = error instanceof Error ? error : new Error(String(error))
   }
 }
 </script>
@@ -161,11 +170,43 @@ const handleSubmit = async () => {
     cursor: pointer;
 
     input {
+      display: inline-grid;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      place-content: center;
       width: 16px;
       height: 16px;
       margin: 0;
-      accent-color: var(--el-color-primary);
+      border: 1px solid var(--el-border-color);
+      border-radius: var(--el-border-radius-small);
+      background-color: var(--el-bg-color);
+      appearance: none;
       cursor: pointer;
+
+      &::after {
+        width: 4px;
+        height: 8px;
+        margin-top: -2px;
+        border: solid var(--el-color-white);
+        border-width: 0 2px 2px 0;
+        content: '';
+        opacity: 0;
+        transform: rotate(45deg);
+      }
+
+      &:checked {
+        border-color: var(--el-color-primary);
+        background-color: var(--el-color-primary);
+
+        &::after {
+          opacity: 1;
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--el-color-primary-light-5);
+        outline-offset: 2px;
+      }
     }
   }
 

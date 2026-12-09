@@ -10,7 +10,7 @@ import { apiAuthService } from './apiAuthService'
 
 /** 鉴权 API 契约，Store 只依赖该接口，不直接处理 fetch 和响应结构。 */
 export interface AuthService {
-  login: (payload: LoginPayload) => Promise<AuthPayload>
+  login: (payload: LoginPayload, signal?: AbortSignal) => Promise<AuthPayload>
   register: (payload: RegisterPayload) => Promise<AuthPayload>
   getCurrentUser: (accessToken: string) => Promise<User>
   updateProfile: (accessToken: string, payload: UpdateProfilePayload) => Promise<User>

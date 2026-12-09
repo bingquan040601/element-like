@@ -39,6 +39,9 @@ import { defineAsyncComponent, type App, type AsyncComponentLoader } from 'vue'
 const componentLoaders: Record<string, AsyncComponentLoader> = {
   Icon: () => import('./components/Icon/Icon.vue'),
   Button: () => import('./components/Button/Button.vue'),
+  Input: () => import('./components/Input/Input.vue'),
+  Tabs: () => import('./components/Tabs/Tabs.vue'),
+  TabPane: () => import('./components/TabPane/TabPane.vue'),
   Card: () => import('./components/Card/Card.vue'),
   Dialog: () => import('./components/Dialog/Dialog.vue'),
   Pager: () => import('./components/Pager/Pager.vue'),
@@ -49,6 +52,7 @@ const componentLoaders: Record<string, AsyncComponentLoader> = {
   VirtualList: () => import('./components/VirtualList/VirtualList.vue'),
   Cascader: () => import('./components/Cascader/Cascader.vue'),
   CountUp: () => import('./components/CountUp/CountUp.vue'),
+  StaggerList: () => import('./components/StaggerList/StaggerList.vue'),
   Table: () => import('./components/Table/Table.vue'),
 }
 

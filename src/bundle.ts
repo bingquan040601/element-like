@@ -13,6 +13,9 @@ import './styles/index.scss'
 // 组件均从各自目录的 index.ts 导入（已由 withInstall 装配 install 方法）
 import ElLikeIcon from './components/Icon'
 import ElLikeButton from './components/Button'
+import ElLikeInput from './components/Input'
+import ElLikeTabs from './components/Tabs'
+import ElLikeTabPane from './components/TabPane'
 import ElLikeCard from './components/Card'
 import ElLikeDialog from './components/Dialog'
 import ElLikePager from './components/Pager'
@@ -23,12 +26,16 @@ import ElLikeDropdown from './components/Dropdown'
 import ElLikeVirtualList from './components/VirtualList'
 import ElLikeCascader from './components/Cascader'
 import ElLikeCountUp from './components/CountUp'
+import ElLikeStaggerList from './components/StaggerList'
 import ElLikeTable from './components/Table'
 
 // 全部组件清单（新增组件在此登记，install 与按需导出共用同一份）
 const componentArr = [
   ElLikeIcon,
   ElLikeButton,
+  ElLikeInput,
+  ElLikeTabs,
+  ElLikeTabPane,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
@@ -39,6 +46,7 @@ const componentArr = [
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeStaggerList,
   ElLikeTable,
 ]
 
@@ -55,6 +63,9 @@ export {
   install,
   ElLikeIcon,
   ElLikeButton,
+  ElLikeInput,
+  ElLikeTabs,
+  ElLikeTabPane,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
@@ -65,8 +76,11 @@ export {
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeStaggerList,
   ElLikeTable,
 }
+export type { InputExpose, InputType } from './components/Input/props'
+export type { TabName } from './components/Tabs/props'
 export type {
   CountUpEasing,
   CountUpEasingFunction,
@@ -75,6 +89,12 @@ export type {
   CountUpFormatter,
   CountUpSlotProps,
 } from './components/CountUp/props'
+export type {
+  StaggerListItemKey,
+  StaggerListKey,
+  StaggerListProps,
+  StaggerListSlotProps,
+} from './components/StaggerList/props'
 export type {
   TableBorder,
   TableCellCallbackProps,
@@ -131,6 +151,9 @@ export default {
   install,
   ElLikeIcon,
   ElLikeButton,
+  ElLikeInput,
+  ElLikeTabs,
+  ElLikeTabPane,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
@@ -141,5 +164,6 @@ export default {
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeStaggerList,
   ElLikeTable,
 }

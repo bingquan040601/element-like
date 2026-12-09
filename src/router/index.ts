@@ -46,6 +46,18 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/ButtonView.vue'),
   },
   {
+    path: '/input',
+    name: 'input',
+    meta: { label: 'Input' },
+    component: () => import('@/views/InputView.vue'),
+  },
+  {
+    path: '/tabs',
+    name: 'tabs',
+    meta: { label: 'Tabs' },
+    component: () => import('@/views/TabsView.vue'),
+  },
+  {
     path: '/card',
     name: 'card',
     meta: { label: 'Card' },
@@ -74,6 +86,12 @@ export const routes: RouteRecordRaw[] = [
     name: 'count-up',
     meta: { label: 'CountUp' },
     component: () => import('@/views/CountUpView.vue'),
+  },
+  {
+    path: '/stagger-list',
+    name: 'stagger-list',
+    meta: { label: 'StaggerList' },
+    component: () => import('@/views/StaggerListView.vue'),
   },
   // 兼容早期占位页的拼写错误路由。
   { path: '/parger', redirect: '/pager' },
