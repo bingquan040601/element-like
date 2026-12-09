@@ -1,71 +1,61 @@
 <template>
-  <AuthPageLayout title="欢迎回来" subtitle="登录后探索 Vue 3 组件示例">
-    <form class="login-form" novalidate @submit.prevent="handleSubmit">
-      <p v-if="errorMessage" class="login-form__error" role="alert">{{ errorMessage }}</p>
+  <form class="login-form" novalidate @submit.prevent="handleSubmit">
+    <p v-if="errorMessage" class="login-form__error" role="alert">{{ errorMessage }}</p>
 
-      <AuthFormField
-        v-model="form.account"
-        label="用户名 / 邮箱"
-        name="account"
-        autocomplete="username"
-        placeholder="请输入用户名或邮箱"
-        :error="errors.account"
-        :shake-key="validationAttempt"
-      />
-      <AuthFormField
-        v-model="form.password"
-        label="密码"
-        name="password"
-        type="password"
-        autocomplete="current-password"
-        placeholder="请输入密码"
-        :error="errors.password"
-        :shake-key="validationAttempt"
-      />
+    <AuthFormField
+      v-model="form.account"
+      label="用户名 / 邮箱"
+      name="account"
+      autocomplete="username"
+      placeholder="请输入用户名或邮箱"
+      :error="errors.account"
+      :shake-key="validationAttempt"
+    />
+    <AuthFormField
+      v-model="form.password"
+      label="密码"
+      name="password"
+      type="password"
+      autocomplete="current-password"
+      placeholder="请输入密码"
+      :error="errors.password"
+      :shake-key="validationAttempt"
+    />
 
-      <div class="login-form__options">
-        <el-like-tooltip
-          content="关闭浏览器后仍保留登录状态，直到凭证过期或退出登录"
-          placement="top"
-        >
-          <label class="login-form__option">
-            <input v-model="form.remember" type="checkbox" name="remember" />
-            <span>保持登录</span>
-          </label>
-        </el-like-tooltip>
-        <el-like-tooltip
-          content="登录成功后保存账号和密码，下次自动填入；公用设备请勿使用"
-          placement="top"
-        >
-          <label class="login-form__option">
-            <input
-              v-model="rememberPassword"
-              type="checkbox"
-              name="rememberPassword"
-              @change="handleRememberPasswordChange"
-            />
-            <span>记住密码</span>
-          </label>
-        </el-like-tooltip>
-      </div>
-
-      <el-like-button
-        class="login-form__submit"
-        type="primary"
-        size="large"
-        native-type="submit"
-        :loading="submitting"
-        shine
+    <div class="login-form__options">
+      <el-like-tooltip content="关闭浏览器后仍保留登录状态，直到凭证过期或退出登录" placement="top">
+        <label class="login-form__option">
+          <input v-model="form.remember" type="checkbox" name="remember" />
+          <span>保持登录</span>
+        </label>
+      </el-like-tooltip>
+      <el-like-tooltip
+        content="登录成功后保存账号和密码，下次自动填入；公用设备请勿使用"
+        placement="top"
       >
-        {{ submitting ? '登录中…' : '登 录' }}
-      </el-like-button>
-    </form>
+        <label class="login-form__option">
+          <input
+            v-model="rememberPassword"
+            type="checkbox"
+            name="rememberPassword"
+            @change="handleRememberPasswordChange"
+          />
+          <span>记住密码</span>
+        </label>
+      </el-like-tooltip>
+    </div>
 
-    <template #footer>
-      还没有账号？
-      <RouterLink :to="{ name: 'register', query: route.query }">立即注册</RouterLink>
-    </template>
-  </AuthPageLayout>
+    <el-like-button
+      class="login-form__submit"
+      type="primary"
+      size="large"
+      native-type="submit"
+      :loading="submitting"
+      shine
+    >
+      {{ submitting ? '登录中…' : '登 录' }}
+    </el-like-button>
+  </form>
 </template>
 
 <script setup lang="ts">
@@ -79,7 +69,6 @@ import {
   saveRememberedCredentials,
 } from '@/features/auth/authStorage'
 import AuthFormField from '@/features/auth/components/AuthFormField.vue'
-import AuthPageLayout from '@/features/auth/components/AuthPageLayout.vue'
 import type { LoginCredentials } from '@/features/auth/types'
 import { getSafeRedirect } from '@/features/auth/utils'
 import { useAuthStore } from '@/stores/auth'

@@ -17,11 +17,12 @@ const login = (payload: LoginPayload, signal?: AbortSignal): Promise<AuthPayload
     signal,
   })
 
-const register = (payload: RegisterPayload): Promise<AuthPayload> =>
+const register = (payload: RegisterPayload, signal?: AbortSignal): Promise<AuthPayload> =>
   request<AuthPayload>('/auth/register', {
     method: 'POST',
     body: payload,
     auth: false,
+    signal,
   })
 
 const getCurrentUser = async (accessToken: string): Promise<User> => {
