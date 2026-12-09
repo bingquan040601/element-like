@@ -1,0 +1,148 @@
+// ElLike-Input：真实 label 的浮动由 is-floating 控制，不依赖 placeholder 是否为空。
+.el-like-input {
+  --el-input-height: 44px;
+  --el-input-border-color: var(--el-border-color-light);
+  --el-input-border-radius: 8px;
+  --el-input-bg-color: var(--el-bg-color);
+  --el-input-label-bg-color: var(--el-bg-color);
+
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 100%;
+  vertical-align: middle;
+
+  &.has-label {
+    // 给缩小后跨在边框上的标签预留空间，避免侵入上一个布局元素。
+    padding-top: 6px;
+  }
+
+  &__wrapper {
+    position: relative;
+  }
+
+  &__input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--el-input-height);
+    padding: 0 14px;
+    border: 1px solid var(--el-input-border-color);
+    border-radius: var(--el-input-border-radius);
+    outline: none;
+    background-color: var(--el-input-bg-color);
+    color: var(--el-text-color-primary);
+    caret-color: var(--el-color-primary);
+    font: inherit;
+    transition:
+      border-color var(--el-transition-duration-fast),
+      background-color var(--el-transition-duration-fast),
+      box-shadow var(--el-transition-duration-fast);
+
+    &::placeholder {
+      color: var(--el-text-color-placeholder);
+    }
+
+    &:hover:not(:disabled):not(.is-invalid) {
+      border-color: var(--el-color-primary-light-5);
+    }
+
+    &:focus {
+      border-color: var(--el-color-primary);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+    }
+
+    &.is-invalid {
+      border-color: var(--el-color-danger);
+
+      &:focus {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--el-color-danger) 10%, transparent);
+      }
+    }
+
+    // 用内阴影覆盖 Chrome 自动填充的浅蓝底，同时保留聚焦外环。
+    &:-webkit-autofill {
+      -webkit-text-fill-color: var(--el-text-color-primary);
+      box-shadow: 0 0 0 1000px var(--el-input-bg-color) inset;
+
+      &:focus {
+        box-shadow:
+          0 0 0 1000px var(--el-input-bg-color) inset,
+          0 0 0 4px color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+      }
+
+      &.is-invalid:focus {
+        box-shadow:
+          0 0 0 1000px var(--el-input-bg-color) inset,
+          0 0 0 4px color-mix(in srgb, var(--el-color-danger) 10%, transparent);
+      }
+    }
+
+    &:disabled {
+      background-color: var(--el-disabled-bg-color);
+      color: var(--el-disabled-text-color);
+      cursor: not-allowed;
+
+      &:-webkit-autofill {
+        -webkit-text-fill-color: var(--el-disabled-text-color);
+        box-shadow: 0 0 0 1000px var(--el-disabled-bg-color) inset;
+      }
+    }
+  }
+
+  &__label {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 10px;
+    max-width: calc(100% - 20px);
+    padding: 0 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: transparent;
+    color: var(--el-text-color-placeholder);
+    font-size: var(--el-font-size-base);
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transform: translateY(-50%);
+    transform-origin: left center;
+    user-select: none;
+    cursor: text;
+    transition:
+      top var(--el-transition-duration-fast),
+      transform var(--el-transition-duration-fast),
+      color var(--el-transition-duration-fast),
+      background-color var(--el-transition-duration-fast);
+  }
+}
+
+// 浏览器自动填充不一定同步触发 Vue 的 input 事件，补一条原生状态选择器。
+.el-like-input.is-floating .el-like-input__label,
+.el-like-input__input:-webkit-autofill + .el-like-input__label {
+  top: 0;
+  background-color: var(--el-input-label-bg-color);
+  color: var(--el-text-color-regular);
+  transform: translateY(-50%) scale(0.85);
+}
+
+// 状态色放在浮动规则之后，确保聚焦、错误和禁用状态可以覆盖普通浮动色。
+.el-like-input.is-focused .el-like-input__label {
+  color: var(--el-color-primary);
+}
+
+.el-like-input.is-invalid .el-like-input__label {
+  color: var(--el-color-danger);
+}
+
+.el-like-input.is-disabled .el-like-input__label {
+  color: var(--el-disabled-text-color);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-like-input__input,
+  .el-like-input__label {
+    transition: none;
+  }
+}

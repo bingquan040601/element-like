@@ -39,6 +39,7 @@ import { defineAsyncComponent, type App, type AsyncComponentLoader } from 'vue'
 const componentLoaders: Record<string, AsyncComponentLoader> = {
   Icon: () => import('./components/Icon/Icon.vue'),
   Button: () => import('./components/Button/Button.vue'),
+  Input: () => import('./components/Input/Input.vue'),
   Card: () => import('./components/Card/Card.vue'),
   Dialog: () => import('./components/Dialog/Dialog.vue'),
   Pager: () => import('./components/Pager/Pager.vue'),

@@ -1,22 +1,21 @@
 <template>
   <div class="auth-form-field">
-    <label class="auth-form-field__label" :for="inputId">{{ props.label }}</label>
-    <input
+    <ElLikeInput
       :id="inputId"
-      class="auth-form-field__input"
-      :class="{ 'is-invalid': props.error, 'is-shaking': isShaking }"
+      :model-value="props.modelValue"
+      :input-class="['auth-form-field__input', { 'is-shaking': isShaking }]"
+      :label="props.label"
       :name="props.name"
       :type="props.type"
-      :value="props.modelValue"
       :autocomplete="props.autocomplete"
       :placeholder="props.placeholder"
       :maxlength="props.maxlength"
-      :aria-invalid="Boolean(props.error)"
+      :invalid="Boolean(props.error)"
       :aria-describedby="props.error ? errorId : undefined"
       :required="props.required"
       :disabled="props.disabled"
       @animationend="isShaking = false"
-      @input="handleInput"
+      @update:model-value="handleUpdate"
     />
     <p v-if="props.error" :id="errorId" class="auth-form-field__error" role="alert">
       {{ props.error }}
@@ -26,6 +25,7 @@
 
 <script setup lang="ts">
 import { nextTick, ref, useId, watch } from 'vue'
+import ElLikeInput from '@/components/Input/Input.vue'
 
 interface Props {
   label: string
@@ -69,8 +69,8 @@ watch(
   },
 )
 
-const handleInput = (event: Event) => {
-  emit('update:modelValue', (event.target as HTMLInputElement).value)
+const handleUpdate = (value: string) => {
+  emit('update:modelValue', value)
 }
 </script>
 
@@ -79,61 +79,8 @@ const handleInput = (event: Event) => {
   display: grid;
   gap: 7px;
 
-  &__label {
-    color: var(--el-text-color-primary);
-    font-size: var(--el-font-size-small);
-    font-weight: var(--el-font-weight-primary);
-    line-height: 20px;
-  }
-
-  &__input {
-    box-sizing: border-box;
-    width: 100%;
-    height: 44px;
-    padding: 0 14px;
-    border: 1px solid var(--el-border-color-light);
-    border-radius: 8px;
-    outline: none;
-    background-color: var(--el-fill-color-extra-light);
-    color: var(--el-text-color-primary);
-    caret-color: var(--el-color-primary);
-    font: inherit;
-    transition:
-      border-color var(--el-transition-duration-fast),
-      background-color var(--el-transition-duration-fast),
-      box-shadow var(--el-transition-duration-fast);
-
-    &::placeholder {
-      color: var(--el-text-color-placeholder);
-    }
-
-    &:hover:not(:disabled):not(.is-invalid) {
-      border-color: var(--el-color-primary-light-5);
-    }
-
-    &:focus {
-      border-color: var(--el-color-primary);
-      background-color: var(--el-bg-color);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--el-color-primary) 12%, transparent);
-    }
-
-    &.is-invalid {
-      border-color: var(--el-color-danger);
-
-      &:focus {
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--el-color-danger) 10%, transparent);
-      }
-    }
-
-    &:disabled {
-      background-color: var(--el-disabled-bg-color);
-      color: var(--el-disabled-text-color);
-      cursor: not-allowed;
-    }
-
-    &.is-shaking {
-      animation: auth-field-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
+  :deep(.auth-form-field__input.is-shaking) {
+    animation: auth-field-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
   }
 
   &__error {
@@ -168,7 +115,7 @@ const handleInput = (event: Event) => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-form-field__input.is-shaking {
+  .auth-form-field :deep(.auth-form-field__input.is-shaking) {
     animation: none;
   }
 }

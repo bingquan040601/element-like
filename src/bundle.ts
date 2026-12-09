@@ -13,6 +13,7 @@ import './styles/index.scss'
 // 组件均从各自目录的 index.ts 导入（已由 withInstall 装配 install 方法）
 import ElLikeIcon from './components/Icon'
 import ElLikeButton from './components/Button'
+import ElLikeInput from './components/Input'
 import ElLikeCard from './components/Card'
 import ElLikeDialog from './components/Dialog'
 import ElLikePager from './components/Pager'
@@ -30,6 +31,7 @@ import ElLikeTable from './components/Table'
 const componentArr = [
   ElLikeIcon,
   ElLikeButton,
+  ElLikeInput,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
@@ -57,6 +59,7 @@ export {
   install,
   ElLikeIcon,
   ElLikeButton,
+  ElLikeInput,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
@@ -70,6 +73,7 @@ export {
   ElLikeStaggerList,
   ElLikeTable,
 }
+export type { InputExpose, InputType } from './components/Input/props'
 export type {
   CountUpEasing,
   CountUpEasingFunction,
@@ -140,6 +144,7 @@ export default {
   install,
   ElLikeIcon,
   ElLikeButton,
+  ElLikeInput,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
