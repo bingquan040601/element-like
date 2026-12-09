@@ -15,6 +15,8 @@ export const install: (app: App) => void
 export const ElLikeIcon: SFCWithInstall<Component>
 export const ElLikeButton: SFCWithInstall<Component>
 export const ElLikeInput: SFCWithInstall<Component>
+export const ElLikeTabs: SFCWithInstall<Component>
+export const ElLikeTabPane: SFCWithInstall<Component>
 export const ElLikeCard: SFCWithInstall<Component>
 export const ElLikeDialog: SFCWithInstall<Component>
 export const ElLikePager: SFCWithInstall<Component>
@@ -27,6 +29,8 @@ export const ElLikeCascader: SFCWithInstall<Component>
 export const ElLikeCountUp: SFCWithInstall<Component>
 export const ElLikeStaggerList: SFCWithInstall<Component>
 export const ElLikeTable: SFCWithInstall<Component>
+
+export type TabName = string | number
 
 export type InputType = 'text' | 'password' | 'email' | 'search' | 'tel' | 'url' | 'number'
 export interface InputExpose {
@@ -320,6 +324,8 @@ declare const _default: {
   ElLikeIcon: typeof ElLikeIcon
   ElLikeButton: typeof ElLikeButton
   ElLikeInput: typeof ElLikeInput
+  ElLikeTabs: typeof ElLikeTabs
+  ElLikeTabPane: typeof ElLikeTabPane
   ElLikeCard: typeof ElLikeCard
   ElLikeDialog: typeof ElLikeDialog
   ElLikePager: typeof ElLikePager
@@ -341,6 +347,8 @@ declare module 'vue' {
     ElLikeIcon: typeof ElLikeIcon
     ElLikeButton: typeof ElLikeButton
     ElLikeInput: typeof ElLikeInput
+    ElLikeTabs: typeof ElLikeTabs
+    ElLikeTabPane: typeof ElLikeTabPane
     ElLikeCard: typeof ElLikeCard
     ElLikeDialog: typeof ElLikeDialog
     ElLikePager: typeof ElLikePager

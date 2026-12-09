@@ -14,6 +14,8 @@ import './styles/index.scss'
 import ElLikeIcon from './components/Icon'
 import ElLikeButton from './components/Button'
 import ElLikeInput from './components/Input'
+import ElLikeTabs from './components/Tabs'
+import ElLikeTabPane from './components/TabPane'
 import ElLikeCard from './components/Card'
 import ElLikeDialog from './components/Dialog'
 import ElLikePager from './components/Pager'
@@ -32,6 +34,8 @@ const componentArr = [
   ElLikeIcon,
   ElLikeButton,
   ElLikeInput,
+  ElLikeTabs,
+  ElLikeTabPane,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
@@ -60,6 +64,8 @@ export {
   ElLikeIcon,
   ElLikeButton,
   ElLikeInput,
+  ElLikeTabs,
+  ElLikeTabPane,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,
@@ -74,6 +80,7 @@ export {
   ElLikeTable,
 }
 export type { InputExpose, InputType } from './components/Input/props'
+export type { TabName } from './components/Tabs/props'
 export type {
   CountUpEasing,
   CountUpEasingFunction,
@@ -145,6 +152,8 @@ export default {
   ElLikeIcon,
   ElLikeButton,
   ElLikeInput,
+  ElLikeTabs,
+  ElLikeTabPane,
   ElLikeCard,
   ElLikeDialog,
   ElLikePager,

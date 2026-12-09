@@ -52,6 +52,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/InputView.vue'),
   },
   {
+    path: '/tabs',
+    name: 'tabs',
+    meta: { label: 'Tabs' },
+    component: () => import('@/views/TabsView.vue'),
+  },
+  {
     path: '/card',
     name: 'card',
     meta: { label: 'Card' },

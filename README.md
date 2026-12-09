@@ -59,6 +59,7 @@ CDN `<script>` 直引、图标机制、TypeScript 支持与常见问题等完整
 - ✅ **Icon 图标** —— 对 font-awesome 的二次封装，详见 [src/components/Icon/README.md](src/components/Icon/README.md)
 - ✅ **Button 按钮** —— 支持主题、尺寸、图标及加载状态，详见 [src/components/Button/README.md](src/components/Button/README.md)
 - ✅ **Card 卡片** —— 支持图片、尺寸、摘要及内容插槽，详见 [src/components/Card/README.md](src/components/Card/README.md)
+- ✅ **Tabs 标签页** —— 含 TabPane，支持无白屏交错过渡、自定义标签、禁用项与键盘导航，详见 [src/components/Tabs/README.md](src/components/Tabs/README.md)
 - ✅ **Dialog 对话框** —— 支持受控显示、自定义内容及关闭配置，详见 [src/components/Dialog/README.md](src/components/Dialog/README.md)
 - ✅ **Pager 分页** —— 支持受控当前页、页码窗口折叠与省略号快速跳转，详见 [src/components/Pager/README.md](src/components/Pager/README.md)
 - ✅ **Collapse 折叠面板** —— 含 CollapseItem，支持手风琴模式、自定义标题与禁用面板，详见 [src/components/Collapse/README.md](src/components/Collapse/README.md)
