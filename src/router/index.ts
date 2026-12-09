@@ -11,6 +11,8 @@ declare module 'vue-router' {
     title?: string
     /** 是否允许未登录访问，默认 false（新增路由默认受保护）。 */
     public?: boolean
+    /** 组件目录名；配置后示例页展示对应 Markdown 文档入口。 */
+    documentation?: string
     /** blank 不渲染主导航和默认内容容器。 */
     layout?: 'blank'
   }
@@ -32,17 +34,25 @@ export const routes: RouteRecordRaw[] = [
   },
   // 根路径重定向到第一个组件示例页，避免打开 / 时一片空白。
   { path: '/', redirect: '/icon' },
+  // Markdown 文件随文档路由按需加载；可选段用于 README 链接到的维护文档。
+  {
+    path: '/docs/:componentName/:documentName?',
+    name: 'component-doc',
+    meta: { title: '使用文档', layout: 'blank' },
+    component: () => import('@/views/ComponentDocView.vue'),
+    props: true,
+  },
   // 各组件示例页：动态导入实现路由级代码分割，按需加载。
   {
     path: '/icon',
     name: 'icon',
-    meta: { label: 'Icon' },
+    meta: { label: 'Icon', documentation: 'Icon' },
     component: () => import('@/views/IconView.vue'),
   },
   {
     path: '/button',
     name: 'button',
-    meta: { label: 'Button' },
+    meta: { label: 'Button', documentation: 'Button' },
     component: () => import('@/views/ButtonView.vue'),
   },
   {
@@ -54,43 +64,43 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/tabs',
     name: 'tabs',
-    meta: { label: 'Tabs' },
+    meta: { label: 'Tabs', documentation: 'Tabs' },
     component: () => import('@/views/TabsView.vue'),
   },
   {
     path: '/card',
     name: 'card',
-    meta: { label: 'Card' },
+    meta: { label: 'Card', documentation: 'Card' },
     component: () => import('@/views/CardView.vue'),
   },
   {
     path: '/dialog',
     name: 'dialog',
-    meta: { label: 'Dialog' },
+    meta: { label: 'Dialog', documentation: 'Dialog' },
     component: () => import('@/views/DialogView.vue'),
   },
   {
     path: '/pager',
     name: 'pager',
-    meta: { label: 'Pager' },
+    meta: { label: 'Pager', documentation: 'Pager' },
     component: () => import('@/views/PagerView.vue'),
   },
   {
     path: '/table',
     name: 'table',
-    meta: { label: 'Table' },
+    meta: { label: 'Table', documentation: 'Table' },
     component: () => import('@/views/TableView.vue'),
   },
   {
     path: '/count-up',
     name: 'count-up',
-    meta: { label: 'CountUp' },
+    meta: { label: 'CountUp', documentation: 'CountUp' },
     component: () => import('@/views/CountUpView.vue'),
   },
   {
     path: '/stagger-list',
     name: 'stagger-list',
-    meta: { label: 'StaggerList' },
+    meta: { label: 'StaggerList', documentation: 'StaggerList' },
     component: () => import('@/views/StaggerListView.vue'),
   },
   // 兼容早期占位页的拼写错误路由。
@@ -98,31 +108,31 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/collapse',
     name: 'collapse',
-    meta: { label: 'Collapse' },
+    meta: { label: 'Collapse', documentation: 'Collapse' },
     component: () => import('@/views/CollapseView.vue'),
   },
   {
     path: '/tooltip',
     name: 'tooltip',
-    meta: { label: 'Tooltip' },
+    meta: { label: 'Tooltip', documentation: 'Tooltip' },
     component: () => import('@/views/TooltipView.vue'),
   },
   {
     path: '/dropdown',
     name: 'dropdown',
-    meta: { label: 'Dropdown' },
+    meta: { label: 'Dropdown', documentation: 'Dropdown' },
     component: () => import('@/views/DropdownView.vue'),
   },
   {
     path: '/virtual-list',
     name: 'virtual-list',
-    meta: { label: 'VirtualList' },
+    meta: { label: 'VirtualList', documentation: 'VirtualList' },
     component: () => import('@/views/VirtualListView.vue'),
   },
   {
     path: '/cascader',
     name: 'cascader',
-    meta: { label: 'Cascader' },
+    meta: { label: 'Cascader', documentation: 'Cascader' },
     component: () => import('@/views/CascaderView.vue'),
   },
   {
@@ -137,7 +147,15 @@ export const routes: RouteRecordRaw[] = [
 export const createAppRouter = (
   history: RouterHistory = createWebHistory(import.meta.env.BASE_URL),
 ) => {
-  const router = createRouter({ history, routes })
+  const router = createRouter({
+    history,
+    routes,
+    scrollBehavior(to, from) {
+      if (to.hash) return { el: to.hash, top: 24 }
+      if (to.name === 'component-doc' && from.name === 'component-doc') return { top: 0 }
+      return undefined
+    },
+  })
   router.beforeEach((to) => {
     // 延迟到导航时获取 Store：默认 Router 创建时 main.ts 尚未安装 Pinia。
     const authStore = useAuthStore()

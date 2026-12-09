@@ -24,6 +24,18 @@
           </RouterLink>
         </nav>
       </div>
+      <RouterLink
+        v-if="documentationRoute"
+        :to="documentationRoute"
+        class="app-doc-button el-like-button el-like-button--primary is-plain"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="预览使用文档（新页签打开）"
+        title="在新页签中预览使用文档"
+      >
+        <font-awesome-icon icon="book-open" aria-hidden="true" />
+        <span class="app-doc-button__label">预览使用文档</span>
+      </RouterLink>
       <UserMenu />
     </div>
   </header>
@@ -63,6 +75,11 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const isBlankLayout = computed(() => route.meta.layout === 'blank')
+const documentationRoute = computed(() =>
+  route.meta.documentation
+    ? { name: 'component-doc', params: { componentName: route.meta.documentation } }
+    : undefined,
+)
 const navRef = ref<HTMLElement>()
 const canScrollLeft = ref(false)
 const canScrollRight = ref(false)
@@ -213,6 +230,12 @@ onBeforeUnmount(() => {
       opacity: 1;
     }
   }
+}
+
+.app-doc-button {
+  flex-shrink: 0;
+  margin-left: 16px;
+  text-decoration: none;
 }
 
 .app-brand {
@@ -373,6 +396,15 @@ onBeforeUnmount(() => {
 
   .app-nav a {
     padding: 0 12px;
+  }
+
+  .app-doc-button {
+    margin-left: 8px;
+    padding: 8px 10px;
+
+    &__label {
+      display: none;
+    }
   }
 }
 </style>

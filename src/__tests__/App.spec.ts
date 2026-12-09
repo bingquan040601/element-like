@@ -68,6 +68,56 @@ describe('App', () => {
     expect(wrapper?.find('.auth-card h1').text()).toBe('欢迎回来')
   })
 
+  it('opens component documentation in a new tab and renders its Markdown', async () => {
+    await context.login()
+    const router = await mountApp('/button')
+
+    const documentationLink = wrapper!.get('.app-doc-button')
+    expect(documentationLink.text()).toContain('预览使用文档')
+    expect(documentationLink.attributes('href')).toBe('/docs/Button')
+    expect(documentationLink.attributes('target')).toBe('_blank')
+    expect(documentationLink.attributes('rel')).toBe('noopener noreferrer')
+
+    await router.push('/docs/Button')
+    await vi.waitFor(() => {
+      expect(wrapper!.get('.markdown-body h1').text()).toBe('Button 按钮')
+    })
+    expect(wrapper!.find('.markdown-body pre code').exists()).toBe(true)
+    expect(wrapper!.find('.markdown-body pre code.hljs.language-vue').exists()).toBe(true)
+    expect(wrapper!.find('.markdown-body pre code .hljs-name').exists()).toBe(true)
+    expect(wrapper!.find('.markdown-body table').exists()).toBe(true)
+    expect(wrapper!.find('.app-header').exists()).toBe(false)
+    expect(wrapper!.find('.app-doc-button').exists()).toBe(false)
+  })
+
+  it('switches component documents through desktop and mobile navigation', async () => {
+    await context.login()
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const router = await mountApp('/docs/Button')
+
+    await vi.waitFor(() => {
+      expect(wrapper!.get('.markdown-body h1').text()).toBe('Button 按钮')
+    })
+    expect(wrapper!.findAll('.component-doc__sidebar-link').length).toBeGreaterThan(1)
+    expect(
+      wrapper!.get('.component-doc__sidebar a[href="/docs/Button"]').attributes('aria-current'),
+    ).toBe('page')
+
+    await wrapper!.get('.component-doc__sidebar a[href="/docs/Table"]').trigger('click')
+    await vi.waitFor(() => {
+      expect(wrapper!.get('.markdown-body h1').text()).toBe('Table 数据表格')
+    })
+    expect(router.currentRoute.value.params.componentName).toBe('Table')
+    expect(scrollTo).toHaveBeenCalled()
+
+    await wrapper!.get('.component-doc__mobile-select').setValue('Dialog')
+    await vi.waitFor(() => {
+      expect(wrapper!.get('.markdown-body h1').text()).toBe('Dialog 对话框')
+    })
+    expect(router.currentRoute.value.params.componentName).toBe('Dialog')
+    expect(wrapper!.find('.app-header').exists()).toBe(false)
+  })
+
   it('updates overflow indicators and scrolls horizontally with the mouse wheel', async () => {
     await context.login()
     await mountApp('/icon')
