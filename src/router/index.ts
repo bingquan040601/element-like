@@ -75,6 +75,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { label: 'CountUp' },
     component: () => import('@/views/CountUpView.vue'),
   },
+  {
+    path: '/stagger-list',
+    name: 'stagger-list',
+    meta: { label: 'StaggerList' },
+    component: () => import('@/views/StaggerListView.vue'),
+  },
   // 兼容早期占位页的拼写错误路由。
   { path: '/parger', redirect: '/pager' },
   {

@@ -24,6 +24,7 @@ export const ElLikeDropdown: SFCWithInstall<Component>
 export const ElLikeVirtualList: SFCWithInstall<Component>
 export const ElLikeCascader: SFCWithInstall<Component>
 export const ElLikeCountUp: SFCWithInstall<Component>
+export const ElLikeStaggerList: SFCWithInstall<Component>
 export const ElLikeTable: SFCWithInstall<Component>
 
 export type CountUpEasingName = 'linear' | 'easeOut' | 'easeInOut'
@@ -39,6 +40,23 @@ export interface CountUpExpose {
 export interface CountUpSlotProps {
   value: number
   formattedValue: string
+}
+
+export type StaggerListKey = string | number | symbol
+export type StaggerListItemKey<T> = string | ((item: T, index: number) => StaggerListKey)
+export interface StaggerListProps<T = unknown> {
+  items: readonly T[]
+  itemKey?: StaggerListItemKey<T>
+  tag?: string
+  itemTag?: string
+  delay?: number
+  interval?: number
+  duration?: number
+  distance?: number
+}
+export interface StaggerListSlotProps<T = unknown> {
+  item: T
+  index: number
 }
 
 export type CascaderNodeValue = string | number
@@ -303,6 +321,7 @@ declare const _default: {
   ElLikeVirtualList: typeof ElLikeVirtualList
   ElLikeCascader: typeof ElLikeCascader
   ElLikeCountUp: typeof ElLikeCountUp
+  ElLikeStaggerList: typeof ElLikeStaggerList
   ElLikeTable: typeof ElLikeTable
 }
 

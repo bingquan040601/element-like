@@ -49,6 +49,7 @@ const componentLoaders: Record<string, AsyncComponentLoader> = {
   VirtualList: () => import('./components/VirtualList/VirtualList.vue'),
   Cascader: () => import('./components/Cascader/Cascader.vue'),
   CountUp: () => import('./components/CountUp/CountUp.vue'),
+  StaggerList: () => import('./components/StaggerList/StaggerList.vue'),
   Table: () => import('./components/Table/Table.vue'),
 }
 

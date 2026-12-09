@@ -23,6 +23,7 @@ import ElLikeDropdown from './components/Dropdown'
 import ElLikeVirtualList from './components/VirtualList'
 import ElLikeCascader from './components/Cascader'
 import ElLikeCountUp from './components/CountUp'
+import ElLikeStaggerList from './components/StaggerList'
 import ElLikeTable from './components/Table'
 
 // 全部组件清单（新增组件在此登记，install 与按需导出共用同一份）
@@ -39,6 +40,7 @@ const componentArr = [
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeStaggerList,
   ElLikeTable,
 ]
 
@@ -65,6 +67,7 @@ export {
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeStaggerList,
   ElLikeTable,
 }
 export type {
@@ -75,6 +78,12 @@ export type {
   CountUpFormatter,
   CountUpSlotProps,
 } from './components/CountUp/props'
+export type {
+  StaggerListItemKey,
+  StaggerListKey,
+  StaggerListProps,
+  StaggerListSlotProps,
+} from './components/StaggerList/props'
 export type {
   TableBorder,
   TableCellCallbackProps,
@@ -141,5 +150,6 @@ export default {
   ElLikeVirtualList,
   ElLikeCascader,
   ElLikeCountUp,
+  ElLikeStaggerList,
   ElLikeTable,
 }
