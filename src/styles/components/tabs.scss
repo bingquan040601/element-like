@@ -6,6 +6,8 @@
   &__header {
     display: flex;
     overflow-x: auto;
+    // 横轴非 visible 时纵轴也会计算为 auto；隐藏下划线 bottom: -1px 造成的纵向溢出。
+    overflow-y: hidden;
     border-bottom: var(--el-border);
     scrollbar-width: thin;
   }

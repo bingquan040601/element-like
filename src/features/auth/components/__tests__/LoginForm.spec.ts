@@ -7,7 +7,7 @@ import { ApiError } from '@/api/http'
 import ElementLike from '@/bundle'
 import { createAppRouter } from '@/router'
 import { setupAuthTest } from '@/__tests__/helpers/auth'
-import LoginView from '../LoginView.vue'
+import LoginForm from '../LoginForm.vue'
 
 let wrapper: VueWrapper | undefined
 let context: ReturnType<typeof setupAuthTest>
@@ -16,7 +16,7 @@ const mountLogin = async (redirect?: string): Promise<Router> => {
   const router = createAppRouter(createMemoryHistory())
   await router.push({ name: 'login', query: redirect ? { redirect } : {} })
   await router.isReady()
-  wrapper = mount(LoginView, {
+  wrapper = mount(LoginForm, {
     global: { plugins: [context.pinia, router, ElementLike] },
   })
   return router
@@ -29,7 +29,7 @@ const submitValidForm = async () => {
   await flushPromises()
 }
 
-describe('LoginView', () => {
+describe('LoginForm', () => {
   beforeEach(() => {
     context = setupAuthTest()
   })

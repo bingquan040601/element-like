@@ -54,6 +54,28 @@ describe('apiAuthService', () => {
     expect(headers.get('Authorization')).toBeNull()
   })
 
+  it('posts registration data without a token and forwards the abort signal', async () => {
+    fetchMock.mockResolvedValue(success(mockAuthPayload))
+    const controller = new AbortController()
+    const payload = {
+      username: 'huangbingquan',
+      email: 'timmy@example.com',
+      password: 'password123',
+      nickname: 'Timmy',
+    }
+
+    await expect(apiAuthService.register(payload, controller.signal)).resolves.toEqual(
+      mockAuthPayload,
+    )
+
+    const [url, init] = getCall()
+    expect(url).toBe('/api/v1/auth/register')
+    expect(init.method).toBe('POST')
+    expect(init.signal).toBe(controller.signal)
+    expect(JSON.parse(init.body as string)).toEqual(payload)
+    expect(new Headers(init.headers).get('Authorization')).toBeNull()
+  })
+
   it('gets the current user with a Bearer token', async () => {
     fetchMock.mockResolvedValue(success({ user: mockUser }))
 

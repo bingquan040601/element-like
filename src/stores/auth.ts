@@ -87,7 +87,7 @@ export const useAuthStore = defineStore('auth', {
       return payload.user
     },
 
-    async register({ remember, ...credentials }: RegisterCredentials) {
+    async register({ remember, ...credentials }: RegisterCredentials, signal?: AbortSignal) {
       const payload: RegisterPayload = {
         username: credentials.username.trim(),
         email: credentials.email.trim().toLowerCase(),
@@ -96,7 +96,7 @@ export const useAuthStore = defineStore('auth', {
       const nickname = credentials.nickname?.trim()
       if (nickname) payload.nickname = nickname
 
-      const authPayload = await authService.register(payload)
+      const authPayload = await authService.register(payload, signal)
       this.setSession(authPayload, remember)
       return authPayload.user
     },

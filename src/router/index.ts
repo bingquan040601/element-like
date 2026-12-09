@@ -19,18 +19,17 @@ declare module 'vue-router' {
 }
 
 export const routes: RouteRecordRaw[] = [
-  // 登录和注册是公开页面；独立布局不展示主导航。
+  // 登录和注册在同一页通过 Tabs 切换；独立布局不展示主导航。
   {
     path: '/login',
     name: 'login',
     meta: { title: '登录', public: true, layout: 'blank' },
-    component: () => import('@/views/LoginView.vue'),
+    component: () => import('@/views/AuthView.vue'),
   },
+  // 兼容旧注册地址，注册现在由登录页内的 Tab 切换。
   {
     path: '/register',
-    name: 'register',
-    meta: { title: '注册', public: true, layout: 'blank' },
-    component: () => import('@/views/RegisterView.vue'),
+    redirect: (to) => ({ name: 'login', query: to.query }),
   },
   // 根路径重定向到第一个组件示例页，避免打开 / 时一片空白。
   { path: '/', redirect: '/icon' },
@@ -162,10 +161,8 @@ export const createAppRouter = (
     if (authStore.accessToken && !authStore.isAuthenticated) authStore.clearSession()
 
     if (to.meta.public) {
-      // 已登录用户不再停留在登录 / 注册页。
-      return (to.name === 'login' || to.name === 'register') && authStore.isAuthenticated
-        ? { name: 'icon' }
-        : true
+      // 已登录用户不再停留在登录页。
+      return to.name === 'login' && authStore.isAuthenticated ? { name: 'icon' } : true
     }
     if (authStore.isAuthenticated) return true
 

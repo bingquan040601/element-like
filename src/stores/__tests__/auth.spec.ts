@@ -33,20 +33,28 @@ describe('auth store', () => {
     )
   })
 
-  it('normalizes registration data and omits an empty nickname', async () => {
-    await context.authStore.register({
-      username: '  huangbingquan ',
-      email: ' TIMMY@EXAMPLE.COM ',
-      password: 'password123',
-      nickname: '   ',
-      remember: false,
-    })
+  it('normalizes registration data, forwards cancellation and omits an empty nickname', async () => {
+    const controller = new AbortController()
 
-    expect(context.api.register).toHaveBeenCalledWith({
-      username: 'huangbingquan',
-      email: 'timmy@example.com',
-      password: 'password123',
-    })
+    await context.authStore.register(
+      {
+        username: '  huangbingquan ',
+        email: ' TIMMY@EXAMPLE.COM ',
+        password: 'password123',
+        nickname: '   ',
+        remember: false,
+      },
+      controller.signal,
+    )
+
+    expect(context.api.register).toHaveBeenCalledWith(
+      {
+        username: 'huangbingquan',
+        email: 'timmy@example.com',
+        password: 'password123',
+      },
+      controller.signal,
+    )
   })
 
   it('refreshes the current user through the users/me service', async () => {
