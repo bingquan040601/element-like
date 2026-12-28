@@ -300,15 +300,9 @@ import type {
   TableSorterFn,
   TableSorterInfo,
 } from './props'
+import { getPath } from '@/utils'
 import type { TableHeaderCell, TableNormalizedColumn } from './utils'
-import {
-  buildColumnModel,
-  compareValues,
-  getChildren,
-  getPath,
-  toCssSize,
-  toPositiveInteger,
-} from './utils'
+import { buildColumnModel, compareValues, getChildren, toCssSize, toPositiveInteger } from './utils'
 
 defineOptions({ name: 'ElLike-Table' })
 

@@ -28,6 +28,14 @@
       "import": "./dist/es/element-like.js",
       "require": "./dist/umd/element-like.umd.cjs"
     },
+    "./composables": {
+      "types": "./dist/es/composables.d.ts",
+      "import": "./dist/es/composables.js"
+    },
+    "./utils": {
+      "types": "./dist/es/utils.d.ts",
+      "import": "./dist/es/utils.js"
+    },
     "./style.css": {
       "import": "./dist/style.css",
       "require": "./dist/umd/style.css"

@@ -50,6 +50,22 @@ app.use(ElLikeIcon)
 
 两种方式的模板写法完全一致；按需场景下 Button 的 `icon` 属性需要同时注册 `ElLikeIcon` 才生效。
 
+### Composables 与工具函数
+
+通用组合式函数和工具函数通过独立子路径导出，不会引入组件根入口的全局样式：
+
+```ts
+import { useFetch } from 'element-like/composables'
+import type { UseFetchOptions, UseFetchResult } from 'element-like/composables'
+import { createAsyncCallback, debounce, getPath, throttle, toPath } from 'element-like/utils'
+
+const record = { user: { names: ['Alice'] } }
+getPath(record, 'user.names[0]') // 'Alice'
+toPath('user.names[0]') // ['user', 'names', '0']
+```
+
+`useFetch` 提供自动/手动请求、取消、防抖与竞态处理；工具入口提供路径读取、防抖节流和基于闭包隔离状态的异步回调工厂。只新增组件专属内部工具时，不应登记到这些公共入口。
+
 CDN `<script>` 直引、图标机制、TypeScript 支持与常见问题等完整接入说明见 [docs/usage.md](docs/usage.md)。
 
 ## 组件列表
@@ -110,6 +126,8 @@ pnpm format      # Prettier 格式化（只覆盖 src/）
 src/
 ├── components/      # 组件库源码（每个组件一个目录，内含组件、props 定义与 README）
 │   └── Icon/
+├── composables/     # 通用组合式函数及 element-like/composables 公共入口
+├── utils/           # 无 Vue 依赖的通用工具及 element-like/utils 公共入口
 ├── views/           # 组件示例页（开发预览用，按组件一一对应）
 ├── styles/          # 设计 token（vars.scss）+ 全局重置（reset.scss），详见其 README
 ├── router/          # 示例页路由（meta.label 驱动导航，增删组件页自动同步）
