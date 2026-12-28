@@ -1,33 +1,5 @@
 import type { TableColumn, TableData, TableKey } from './props'
 
-const pathCache = new Map<string, string[]>()
-
-/** 将 a[0].b、c["d"] 等路径转为安全的属性片段，不依赖 lodash。 */
-export const toPath = (path: string): string[] => {
-  const cached = pathCache.get(path)
-  if (cached) return cached
-
-  const result: string[] = []
-  const segmentPattern = /[^.[\]]+|\[(?:'([^']*)'|"([^"]*)"|([^\]]+))\]/g
-  for (const match of path.matchAll(segmentPattern)) {
-    result.push(match[1] ?? match[2] ?? match[3] ?? match[0])
-  }
-  pathCache.set(path, result)
-  return result
-}
-
-export const getPath = (record: object, path?: string): unknown => {
-  if (!path) return undefined
-  let current: unknown = record
-  for (const segment of toPath(path)) {
-    if ((typeof current !== 'object' && typeof current !== 'function') || current === null) {
-      return undefined
-    }
-    current = (current as Record<string, unknown>)[segment]
-  }
-  return current
-}
-
 export const getChildren = <T extends object>(record: T, field: string): T[] => {
   const children = (record as Record<string, unknown>)[field]
   return Array.isArray(children) ? (children as T[]) : []

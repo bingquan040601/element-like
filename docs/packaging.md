@@ -6,37 +6,48 @@
 
 打包输出 **ES Module** 与 **UMD** 两种格式，分别面向两类使用方：
 
-| 使用方 | 格式 | 产物 | 特点 |
-| --- | --- | --- | --- |
-| 现代构建工具（Vite/webpack/Rollup） | ES | `dist/es/element-like.js` | 对等依赖全部 external，产物 ~20 kB，支持按需导入 tree-shaking |
-| CDN / `<script>` 直接引入 | UMD | `dist/umd/element-like.umd.cjs` | 除 vue 外全部打进产物（~1 MB，fontawesome 全量图标所致，属预期） |
+| 使用方                              | 格式 | 产物                            | 特点                                                             |
+| ----------------------------------- | ---- | ------------------------------- | ---------------------------------------------------------------- |
+| 现代构建工具（Vite/webpack/Rollup） | ES   | `dist/es/element-like.js`       | 对等依赖全部 external，产物 ~75 kB，支持按需导入 tree-shaking    |
+| 通用 composable 使用方              | ES   | `dist/es/composables.js`        | 独立于组件入口，不加载组件或全局样式；当前导出 `useFetch`        |
+| 通用工具函数使用方                  | ES   | `dist/es/utils.js`              | 独立于组件和 Vue；导出路径、防抖节流及异步回调工厂工具           |
+| CDN / `<script>` 直接引入           | UMD  | `dist/umd/element-like.umd.cjs` | 除 vue 外全部打进产物（~1 MB，fontawesome 全量图标所致，属预期） |
 
 样式统一抽取为 `style.css`，随两种格式各产出一份；另提升一份到 `dist/` 根目录供「只引样式」场景使用（见下方目录树）。
 
 ```text
 dist/
 ├── es/
-│   ├── element-like.js        # ES 包体
+│   ├── element-like.js        # 组件根入口
+│   ├── composables.js         # 通用 composables 独立入口
+│   ├── composables.d.ts       # composables 公共类型
+│   ├── utils.js               # 通用工具函数独立入口
+│   ├── utils.d.ts             # 工具函数公共类型
+│   ├── utils-<hash>.js        # 根入口与 utils 共享的内部 chunk（文件名由构建生成）
+│   ├── bundle.d.ts            # 组件根入口公共类型
 │   └── style.css              # ES 样式
 ├── umd/
 │   ├── element-like.umd.cjs   # UMD 包体（全局变量 ElementLike）
+│   ├── bundle.d.ts            # 与 ES 根入口共用同一份声明
 │   └── style.css              # UMD 样式
 └── style.css                  # ← move-style 脚本从 dist/es/style.css 复制而来
 ```
 
 ## 文件职责
 
-| 文件 | 职责 |
-| --- | --- |
-| [src/bundle.ts](../src/bundle.ts) | 库统一入口：聚合全部组件与全局样式，导出 `install`（全量安装）+ 各组件具名导出（按需，PascalCase 命名对齐 Element Plus） |
-| [src/bundle.d.ts](../src/bundle.d.ts) | 公共类型声明：与 bundle.ts 导出逐一对应，含 `declare module 'vue'` 的 GlobalComponents 增强（使用方模板标签获得 Volar 解析与提示） |
-| [src/components/withInstall.ts](../src/components/withInstall.ts) | `withInstall` 装配函数：为组件附加 `install`（注册原始名 + 去连字符别名），全量与按需安装共用 |
-| [src/components/\*/index.ts](../src/components/Button/index.ts) | 各组件按需安装入口：`app.use(ElLikeButton)` 单独注册；带内部图标依赖的组件在此补齐最小图标注册 |
-| [vite.es.config.ts](../vite.es.config.ts) | ES 格式打包配置（`vite build --config` 指定，不影响演示应用的 [vite.config.ts](../vite.config.ts)） |
-| [vite.umd.config.ts](../vite.umd.config.ts) | UMD 格式打包配置 |
-| [scripts/move-style.mjs](../scripts/move-style.mjs) | 把 `dist/es/style.css` 复制到 `dist/style.css`（Node 原生实现，无第三方依赖） |
-| [scripts/copy-types.mjs](../scripts/copy-types.mjs) | 把 `src/bundle.d.ts` 复制到 `dist/es` 与 `dist/umd`，供 `types` 字段与 exports 的 types 条件引用 |
-| [package.json](../package.json) | 入口字段（`main`/`module`/`types`/`exports`）、`files`、依赖分层、`build:lib` 系列脚本 |
+| 文件                                                                   | 职责                                                                                                                                         |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/bundle.ts](../src/bundle.ts)                                      | 库统一入口：聚合全部组件与全局样式，导出 `install`（全量安装）+ 各组件具名导出（按需，PascalCase 命名对齐 Element Plus）                     |
+| [src/bundle.d.ts](../src/bundle.d.ts)                                  | 公共类型声明：与 bundle.ts 导出逐一对应，含 `declare module 'vue'` 的 GlobalComponents 增强（使用方模板标签获得 Volar 解析与提示）           |
+| [src/composables/index.ts](../src/composables/index.ts) + `index.d.ts` | `element-like/composables` 的运行时与类型入口；只登记长期维护的公共 composable                                                               |
+| [src/utils/index.ts](../src/utils/index.ts) + `index.d.ts`             | `element-like/utils` 的运行时与类型入口；只登记无 Vue、组件依赖的公共工具函数                                                                |
+| [src/components/withInstall.ts](../src/components/withInstall.ts)      | `withInstall` 装配函数：为组件附加 `install`（注册原始名 + 去连字符别名），全量与按需安装共用                                                |
+| [src/components/\*/index.ts](../src/components/Button/index.ts)        | 各组件按需安装入口：`app.use(ElLikeButton)` 单独注册；带内部图标依赖的组件在此补齐最小图标注册                                               |
+| [vite.es.config.ts](../vite.es.config.ts)                              | ES 多入口打包配置：组件根入口 + composables/utils 子入口（`vite build --config` 指定，不影响演示应用的 [vite.config.ts](../vite.config.ts)） |
+| [vite.umd.config.ts](../vite.umd.config.ts)                            | UMD 组件根入口打包配置；子路径能力不提供 UMD 版本                                                                                            |
+| [scripts/move-style.mjs](../scripts/move-style.mjs)                    | 把 `dist/es/style.css` 复制到 `dist/style.css`（Node 原生实现，无第三方依赖）                                                                |
+| [scripts/copy-types.mjs](../scripts/copy-types.mjs)                    | 复制手写公共声明：bundle.d.ts 到 ES/UMD，composables.d.ts 与 utils.d.ts 到 ES，供 exports 的 types 条件引用                                  |
+| [package.json](../package.json)                                        | 入口字段（`main`/`module`/`types`/`exports`）、`files`、依赖分层、`build:lib` 系列脚本                                                       |
 
 ```text
 pnpm build:lib
@@ -52,11 +63,11 @@ pnpm build:lib
 
 同一份 package.json 既服务演示应用开发，又是发布包清单，三类依赖各司其职：
 
-| 位置 | 内容 | 原因 |
-| --- | --- | --- |
-| `dependencies` | fontawesome 三件套 | 库运行时依赖（入口注册图标、Icon 组件渲染依赖）。放这里使用方 `npm install` 时自动装上 |
-| `peerDependencies` | `vue` | 对等依赖：要求使用方自行安装 Vue，**发布时不会替使用方装**。ES 构建因此将 vue 标记 external，避免库内嵌一份 Vue 造成实例不一致 |
-| `devDependencies` | `vue`、`vue-router`、构建/测试工具链 | 仅供本仓库的演示应用与开发流程使用。`vue` 同时出现在 devDependencies 是为本地开发与测试；`vue-router` 仅示例页路由用到，组件库本体不依赖 |
+| 位置               | 内容                                 | 原因                                                                                                                                     |
+| ------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `dependencies`     | fontawesome 三件套                   | 库运行时依赖（入口注册图标、Icon 组件渲染依赖）。放这里使用方 `npm install` 时自动装上                                                   |
+| `peerDependencies` | `vue`                                | 对等依赖：要求使用方自行安装 Vue，**发布时不会替使用方装**。ES 构建因此将 vue 标记 external，避免库内嵌一份 Vue 造成实例不一致           |
+| `devDependencies`  | `vue`、`vue-router`、构建/测试工具链 | 仅供本仓库的演示应用与开发流程使用。`vue` 同时出现在 devDependencies 是为本地开发与测试；`vue-router` 仅示例页路由用到，组件库本体不依赖 |
 
 ## 维护操作
 
@@ -70,6 +81,14 @@ pnpm build:lib
 3. **登记类型**：[src/bundle.d.ts](../src/bundle.d.ts) 中追加 `ElLikeXxx` 的导出声明、默认导出对象与 GlobalComponents 增强（三处）
 4. **确认组件名**：组件的 `defineOptions({ name: 'ElLike-Xxx' })` 必须存在——`install` 依赖 `component.name` 做全局注册（withInstall 有兜底守卫，未声明 name 的组件会被静默跳过，务必补齐）
 5. **登记样式**：组件样式若在 [src/styles/](../src/styles/) 体系内，需 `@use` 进 [src/styles/index.scss](../src/styles/index.scss)（这是库样式唯一入口，构建时抽取为 style.css）
+
+### 新增公共 composable / 工具函数（同步维护入口、类型与文档）
+
+1. **登记运行时导出**：composable 加入 `src/composables/index.ts`，纯工具函数加入 `src/utils/index.ts`；组件专属内部工具不要公开。
+2. **同步手写类型**：更新同目录 `index.d.ts`。调整已有公开函数（包括 `useFetch`）的参数、返回类型或接口时，源文件与公共声明必须一起修改。
+3. **补测试与使用文档**：验证公共入口实际导出，并在 [docs/usage.md](./usage.md) 说明消费方式。`./composables` 与 `./utils` 的 `package.json` 映射已经配置，新增函数无需重复添加子路径；新增其他子路径分类时才需同步 `exports` 和 copy-types 脚本。
+
+这两个子入口只提供 ESM。它们通过独立 entry 避免加载组件根入口的全局样式；不要把它们映射回 `element-like.js`，否则会失去这一隔离效果。
 
 ## 按需安装机制
 
@@ -129,12 +148,13 @@ pnpm build:lib
 
 ## ⚠️ 联动约定（改一处必改它处）
 
-| 改动 | 必须同步 |
-| --- | --- |
-| 改 `lib.fileName`（现为 `element-like`） | package.json 的 `main`/`module`/`exports` 中所有产物路径 |
-| 改 `lib.cssFileName`（现固定为 `style`） | package.json `exports` 的 `./style.css` 路径 + `scripts/move-style.mjs` 中的源路径 |
-| 移动/重命名 `src/bundle.ts` | 两份打包配置中的 `lib.entry` |
-| 删除组件 | bundle.ts 三处登记同步移除；若删除后 styles 目录残留其 scss，需同步从 index.scss 摘除 |
+| 改动                                                        | 必须同步                                                                              |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 改 ES `lib.entry` 的键名或 `lib.fileName` 命名规则          | package.json 的 `main`/`module`/`exports` 中对应产物路径                              |
+| 改 `lib.cssFileName`（现固定为 `style`）                    | package.json `exports` 的 `./style.css` 路径 + `scripts/move-style.mjs` 中的源路径    |
+| 移动/重命名 `src/bundle.ts`                                 | ES 与 UMD 两份打包配置中的组件根入口                                                  |
+| 移动/重命名 composables/utils 的 `index.ts` 或 `index.d.ts` | vite.es.config.ts 的对应 entry / copy-types.mjs 的对应声明来源                        |
+| 删除组件                                                    | bundle.ts 三处登记同步移除；若删除后 styles 目录残留其 scss，需同步从 index.scss 摘除 |
 
 ## 已知坑位备忘
 

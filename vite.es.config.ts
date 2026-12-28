@@ -1,5 +1,6 @@
 // ES Module 格式的组件库打包配置。
-// 产物：dist/es/element-like.js + dist/es/style.css，供支持 ESM 的构建工具消费。
+// 产物：dist/es/element-like.js + 独立 composables/utils 子入口 + style.css。
+// 子入口不经过组件 bundle，供使用方按需引入通用能力且不加载组件全局样式。
 // 解决的问题：ES 产物必须把运行时对等依赖（vue、fontawesome）标记为 external，
 // 由使用方自行安装，否则会出现「库内嵌一份 Vue」导致的实例/上下文不一致问题。
 import { fileURLToPath, URL } from 'node:url'
@@ -23,9 +24,13 @@ export default defineConfig({
   build: {
     outDir: 'dist/es',
     lib: {
-      entry: resolve(__dirname, 'src/bundle.ts'),
+      entry: {
+        'element-like': resolve(__dirname, 'src/bundle.ts'),
+        composables: resolve(__dirname, 'src/composables/index.ts'),
+        utils: resolve(__dirname, 'src/utils/index.ts'),
+      },
       name: 'ElementLike',
-      fileName: 'element-like',
+      fileName: (_format, entryName) => `${entryName}.js`,
       // 显式固定 CSS 产物名为 style.css：与 package.json exports 中的
       // "./style.css" 路径（dist/style.css / dist/umd/style.css）保持一致
       cssFileName: 'style',

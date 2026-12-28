@@ -93,20 +93,20 @@ app.use(ElLikeIcon)
 
 ### 导出名与模板标签对照
 
-| 具名导出 | 模板标签 | 说明 |
-| --- | --- | --- |
-| `ElLikeIcon` | `<el-like-icon>` | 图标组件；install 附带注册全量 solid 图标库 |
-| `ElLikeButton` | `<el-like-button>` | 按钮；install 附带注册 loading 所需 spinner 图标 |
-| `ElLikeCard` | `<el-like-card>` | 卡片 |
-| `ElLikeDialog` | `<el-like-dialog>` | 对话框 |
-| `ElLikePager` | `<el-like-pager>` | 分页 |
-| `ElLikeCollapse` | `<el-like-collapse>` | 折叠面板（配合 CollapseItem 使用） |
-| `ElLikeCollapseItem` | `<el-like-collapse-item>` | 折叠面板项 |
-| `ElLikeTooltip` | `<el-like-tooltip>` | 文字提示 |
-| `ElLikeDropdown` | `<el-like-dropdown>` | 下拉菜单 |
-| `ElLikeVirtualList` | `<el-like-virtual-list>` | 虚拟列表；支持动态行高与滚动定位 |
-| `ElLikeCountUp` | `<el-like-count-up>` | 数字滚动；支持格式化、视口触发与实例控制 |
-| `ElLikeTable` | `<el-like-table>` | 数据表格；支持排序、筛选、分页、选择、树形数据与展开行 |
+| 具名导出             | 模板标签                  | 说明                                                   |
+| -------------------- | ------------------------- | ------------------------------------------------------ |
+| `ElLikeIcon`         | `<el-like-icon>`          | 图标组件；install 附带注册全量 solid 图标库            |
+| `ElLikeButton`       | `<el-like-button>`        | 按钮；install 附带注册 loading 所需 spinner 图标       |
+| `ElLikeCard`         | `<el-like-card>`          | 卡片                                                   |
+| `ElLikeDialog`       | `<el-like-dialog>`        | 对话框                                                 |
+| `ElLikePager`        | `<el-like-pager>`         | 分页                                                   |
+| `ElLikeCollapse`     | `<el-like-collapse>`      | 折叠面板（配合 CollapseItem 使用）                     |
+| `ElLikeCollapseItem` | `<el-like-collapse-item>` | 折叠面板项                                             |
+| `ElLikeTooltip`      | `<el-like-tooltip>`       | 文字提示                                               |
+| `ElLikeDropdown`     | `<el-like-dropdown>`      | 下拉菜单                                               |
+| `ElLikeVirtualList`  | `<el-like-virtual-list>`  | 虚拟列表；支持动态行高与滚动定位                       |
+| `ElLikeCountUp`      | `<el-like-count-up>`      | 数字滚动；支持格式化、视口触发与实例控制               |
+| `ElLikeTable`        | `<el-like-table>`         | 数据表格；支持排序、筛选、分页、选择、树形数据与展开行 |
 
 每个组件同时注册原始名（`ElLike-Button`）与去连字符别名（`ElLikeButton`），因此 SFC 模板里 `<ElLikeButton>` 与 `<el-like-button>` 两种写法均可用；DOM 模板（CDN 场景，浏览器会把标签小写化）只能写小写。注意多词组件的小写标签按单词断连字符：`<el-like-collapse-item>`（写成 `<el-like-collapseitem>` 解析不到注册名）。
 
@@ -119,20 +119,106 @@ app.use(ElLikeIcon)
 <el-like-icon icon="house" />
 ```
 
-| 注册方式 | 可用图标 |
-| --- | --- |
-| 全量 `app.use(ElementLike)` | 全量 solid 图标（约 2k 个） |
-| 按需 `app.use(ElLikeButton)` | 仅 spinner（loading 状态）；`icon` 属性传入的图标名不生效 |
-| 按需 `app.use(ElLikeButton)` + `app.use(ElLikeIcon)` | 全量 solid 图标 |
+| 注册方式                                             | 可用图标                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------- |
+| 全量 `app.use(ElementLike)`                          | 全量 solid 图标（约 2k 个）                               |
+| 按需 `app.use(ElLikeButton)`                         | 仅 spinner（loading 状态）；`icon` 属性传入的图标名不生效 |
+| 按需 `app.use(ElLikeButton)` + `app.use(ElLikeIcon)` | 全量 solid 图标                                           |
 
 原因：图标名是运行时动态值，无法按名摇树，所以 `ElLikeIcon` 的 install 一次性注册全量 fas；`ElLikeButton` 的 install 只注册自己内部用到的 spinner，保住按需体积。**按需场景下 Button 的 `icon` 属性要工作，必须同时注册 `ElLikeIcon`**（或使用方自行 `library.add` 所需图标）。
 
+## Composables 与工具函数
+
+通用能力通过独立子路径导出，不经过组件根入口，因此不会自动引入组件或全局样式。
+
+### useFetch
+
+```ts
+import { useFetch } from 'element-like/composables'
+import type { UseFetchOptions, UseFetchResult } from 'element-like/composables'
+
+const { data, error, isLoading, refetch, abort } = useFetch((signal) =>
+  userService.getUsers(signal),
+)
+```
+
+`useFetch` 支持自动/手动请求、AbortController 取消、依赖变化防抖与请求竞态处理。事件驱动的提交使用 `{ immediate: false }`，并通过 `await refetch()` 的布尔返回值判断能否执行成功后的跳转、关闭弹窗等操作；`fetcher` 应将 `signal` 传给最终请求。
+
+### 路径工具
+
+```ts
+import { getPath, toPath } from 'element-like/utils'
+
+const record = { user: { names: ['Alice'] } }
+
+getPath(record, 'user.names[0]') // 'Alice'，TypeScript 中返回 unknown
+getPath(record, 'user.missing.value') // undefined
+toPath('user.names[0]') // ['user', 'names', '0']
+```
+
+`getPath` 支持嵌套属性、数组下标和引号包裹的属性名；`toPath` 每次返回新数组，调用方修改结果不会影响后续解析。
+
+### 防抖与节流
+
+```ts
+import { debounce, throttle } from 'element-like/utils'
+
+const onSearch = debounce((keyword: string) => {
+  console.log('搜索：', keyword)
+}, 300)
+
+onSearch('a')
+onSearch('element') // 300 ms 后只执行最后一次
+onSearch.cancel() // 取消等待中的调用
+onSearch.flush() // 有等待任务时立即执行最新调用
+
+const onScroll = throttle(() => {
+  console.log('更新滚动位置')
+}, 100)
+```
+
+`debounce` 在每次调用后重新计时；`throttle` 在窗口开始时立即执行，并在窗口结束时用最新参数补一次尾部调用。两者都提供 `cancel()` 和 `flush()`，各实例的计时器互不影响。
+
+这两个工具只负责调度，不返回异步结果或接管 Promise 异常；异步任务使用下面的工厂函数。
+
+### 异步回调工厂
+
+```ts
+import { createAsyncCallback } from 'element-like/utils'
+
+const searchUsers = createAsyncCallback(
+  (signal, keyword: string) => userService.search(keyword, signal),
+  {
+    wait: 300,
+    strategy: 'debounce', // 可改为 'throttle'
+    onSuccess(users, keyword) {
+      console.log(`只交付最新关键词 ${keyword} 的结果`, users)
+    },
+    onError(error) {
+      console.error(error.message)
+    },
+  },
+)
+
+searchUsers('a')
+searchUsers('element')
+searchUsers.cancel() // 同时取消等待任务和当前网络请求
+```
+
+每次调用 `createAsyncCallback` 都会创建独立闭包，分别保存调度器、调用序号和 `AbortController`；多个请求实例不会共享状态。新调用会立即使旧调用失效并尝试中止它，旧响应和旧异常不会触发回调。`flush()` 可立即执行等待中的最新调用。
+
+异步 `callback` 应把 `signal` 传给底层任务并只负责返回数据，界面状态更新放在 `onSuccess` / `onError` 中，否则工厂无法撤销旧任务自身产生的副作用。没有传递 `signal` 时仍能忽略旧结果，但无法真正停止底层任务。
+
+> Vue 页面和组件内的请求状态仍统一使用 `useFetch`；该工厂适用于独立异步任务和事件回调，不用于另建一套 loading/error 状态管理。
+
 ## TypeScript
 
-包内置类型声明（`dist/es/bundle.d.ts`，由 `types` 字段与 exports 的 `types` 条件导出），无需额外安装 `@types/*`：
+包内置类型声明，无需额外安装 `@types/*`：
 
+- 组件根入口使用 `dist/es/bundle.d.ts`，`element-like/composables` 与 `element-like/utils` 分别使用独立的 `composables.d.ts`、`utils.d.ts`，均由 exports 的 `types` 条件映射；
 - `import { ElLikeButton } from 'element-like'` 获得组件类型（含 `install`），`app.use` 类型安全；
-- 声明文件包含 `GlobalComponents` 增强，模板中的 `<el-like-button>` 等标签获得 Volar 的组件解析、props 提示与跳转。
+- `useFetch`、`UseFetchOptions`、`UseFetchResult` 以及路径、防抖节流和异步回调工具均有完整的 TypeScript 类型；
+- 根入口声明文件包含 `GlobalComponents` 增强，模板中的 `<el-like-button>` 等标签获得 Volar 的组件解析、props 提示与跳转。
 
 ## 常见问题
 
